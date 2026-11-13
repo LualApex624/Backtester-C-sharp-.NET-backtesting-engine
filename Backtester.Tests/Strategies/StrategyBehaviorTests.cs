@@ -1,3 +1,4 @@
+using Backtester.Tests.Engine;
 using Backtester.Web.Domain;
 using Backtester.Web.Engine;
 using Backtester.Web.Strategies;
@@ -128,7 +129,7 @@ public class StrategyBehaviorTests
     {
         decimal[] opens = { 100m, 106m, 111m, 107m };
         decimal[] closes = { 105m, 110m, 108m, 120m };
-        var market = new MarketData(new[] { Tests.Engine.EngineTestData.Series("AAA", opens, closes) });
+        var market = new MarketData(new[] { EngineTestData.Series("AAA", opens, closes) });
 
         var result = new BacktestEngine().Run(
             new BuyAndHoldStrategy(), market, new BacktestSettings { FeeBps = 0m, SlippageBps = 0m });
