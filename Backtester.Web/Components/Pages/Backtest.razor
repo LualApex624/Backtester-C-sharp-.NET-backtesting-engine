@@ -1,0 +1,371 @@
+@page "/"
+@using System.Globalization
+@using Backtester.Web.Components.Charts
+@using Backtester.Web.Data
+@using Backtester.Web.Domain
+@using Backtester.Web.Engine
+@using Backtester.Web.Services
+@using Backtester.Web.Strategies
+@inject BacktestService Service
+
+<PageTitle>Backtester</PageTitle>
+
+<h1 class="mb-3">Backtester</h1>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="h5">Paramètres</h2>
+
+                <div class="mb-2">
+                    <label class="form-label small">Stratégie</label>
+                    <select class="form-select form-select-sm" value="@_strategyId" @onchange="OnStrategyChanged">
+                        @foreach (var s in StrategyCatalog.All)
+                        {
+                            <option value="@s.Id">@s.DisplayName</option>
+                        }
+                    </select>
+                    <div class="form-text">@Descriptor.Description</div>
+                </div>
+
+                <div class="mb-2">
+                    <label class="form-label small">@(Descriptor.AssetCount == 2 ? "Actif A (ex. KO)" : "Actif (ex. AAPL)")</label>
+                    <input class="form-control form-control-sm" @bind="_symbolA" />
+                </div>
+
+                @if (Descriptor.AssetCount == 2)
+                {
+                    <div class="mb-2">
+                        <label class="form-label small">Actif B (ex. PEP)</label>
+                        <input class="form-control form-control-sm" @bind="_symbolB" />
+                    </div>
+                }
+
+                <div class="row g-2 mb-2">
+                    <div class="col-6">
+                        <label class="form-label small">Fréquence</label>
+                        <select class="form-select form-select-sm" @bind="_timeframe">
+                            <option value="Daily">Journalière</option>
+                            <option value="Weekly">Hebdomadaire</option>
+                        </select>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small">Capital de départ</label>
+                        <input class="form-control form-control-sm" type="number" step="any" @bind="_capital" />
+                    </div>
+                </div>
+
+                <div class="row g-2 mb-2">
+                    <div class="col-6">
+                        <label class="form-label small">Début (facultatif)</label>
+                        <input class="form-control form-control-sm" type="date" @bind="_from" />
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small">Fin (facultatif)</label>
+                        <input class="form-control form-control-sm" type="date" @bind="_to" />
+                    </div>
+                </div>
+
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label class="form-label small">Frais (bps)</label>
+                        <input class="form-control form-control-sm" type="number" step="any" @bind="_feeBps" />
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small">Slippage (bps)</label>
+                        <input class="form-control form-control-sm" type="number" step="any" @bind="_slippageBps" />
+                    </div>
+                </div>
+
+                @if (Descriptor.Parameters.Count > 0)
+                {
+                    <h3 class="h6">Réglages de la stratégie</h3>
+                    @foreach (var p in Descriptor.Parameters)
+                    {
+                        <div class="mb-2">
+                            @if (p.Type == typeof(bool))
+                            {
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="param-@p.PropertyName" @bind="_paramBool[p.PropertyName]" />
+                                    <label class="form-check-label small" for="param-@p.PropertyName">@p.Label</label>
+                                </div>
+                            }
+                            else
+                            {
+                                <label class="form-label small">@p.Label@Bounds(p)</label>
+                                <input class="form-control form-control-sm" type="number" step="any" @bind="_paramText[p.PropertyName]" />
+                            }
+                        </div>
+                    }
+                }
+
+                <button class="btn btn-primary w-100 mt-2" disabled="@_running" @onclick="RunAsync">
+                    @(_running ? "Calcul en cours…" : "Lancer le backtest")
+                </button>
+
+                <p class="small text-muted mt-3 mb-0">
+                    Signal à la clôture, exécution à l'ouverture suivante. Frais et slippage appliqués à chaque ordre.
+                    Les prix sont ajustés des splits mais sans dividendes.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        @if (_error is not null)
+        {
+            <div class="alert alert-danger" role="alert">@_error</div>
+        }
+
+        @if (_run is null && _error is null)
+        {
+            <div class="alert alert-secondary">
+                Choisis une stratégie et un actif, puis lance le backtest. Les prix sont téléchargés
+                (clé Twelve Data) ou lus dans le dossier <code>market-data/csv</code>.
+            </div>
+        }
+
+        @if (_run is not null)
+        {
+            <h2 class="h5">@_run.Result.StrategyName — @string.Join(" / ", _run.Symbols)</h2>
+            <p class="text-muted small">
+                @_dates[0].ToString("yyyy-MM-dd") → @_dates[^1].ToString("yyyy-MM-dd") · @_dates.Count barres
+                (@(_run.Request.Timeframe == Timeframe.Daily ? "journalières" : "hebdomadaires"))
+            </p>
+
+            <LineChart Title="Valeur du portefeuille" Dates="_dates" Series="_equitySeries" />
+            <LineChart Title="Drawdown (baisse depuis le plus haut)" Dates="_dates" Series="_drawdownSeries" Percent="true" />
+
+            <h3 class="h6">Performance</h3>
+            <table class="table table-sm mb-4">
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th class="text-end">Stratégie</th>
+                        <th class="text-end">Buy &amp; Hold</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in MetricRows(_run))
+                    {
+                        <tr>
+                            <td>@row.Label</td>
+                            <td class="text-end">@row.Strategy</td>
+                            <td class="text-end">@row.Benchmark</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <h3 class="h6">Ordres exécutés (@_run.Result.Fills.Count)</h3>
+            @if (_run.Result.Fills.Count == 0)
+            {
+                <p class="text-muted">Aucun ordre : la stratégie n'a jamais déclenché de signal sur cette période.</p>
+            }
+            else
+            {
+                <div style="max-height: 360px; overflow: auto">
+                    <table class="table table-sm table-striped">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Actif</th>
+                                <th>Sens</th>
+                                <th class="text-end">Quantité</th>
+                                <th class="text-end">Prix</th>
+                                <th class="text-end">Frais</th>
+                                <th class="text-end">Gain réalisé</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var fill in _run.Result.Fills.Take(500))
+                            {
+                                <tr>
+                                    <td>@fill.Date.ToString("yyyy-MM-dd")</td>
+                                    <td>@fill.Symbol</td>
+                                    <td>@(fill.Quantity > 0 ? "Achat" : "Vente")</td>
+                                    <td class="text-end">@Fmt.Quantity(Math.Abs(fill.Quantity))</td>
+                                    <td class="text-end">@Fmt.Money(fill.Price)</td>
+                                    <td class="text-end">@Fmt.Money(fill.Fee)</td>
+                                    <td class="text-end">@(fill.RealizedPnl == 0m ? "—" : Fmt.Money(fill.RealizedPnl))</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                @if (_run.Result.Fills.Count > 500)
+                {
+                    <p class="small text-muted">Seuls les 500 premiers ordres sont affichés.</p>
+                }
+            }
+        }
+    </div>
+</div>
+
+@code {
+    private string _strategyId = StrategyCatalog.All[0].Id;
+    private string _symbolA = "AAPL";
+    private string _symbolB = "MSFT";
+    private Timeframe _timeframe = Timeframe.Daily;
+    private string _from = "";
+    private string _to = "";
+    private string _capital = "10000";
+    private string _feeBps = "5";
+    private string _slippageBps = "5";
+
+    private readonly Dictionary<string, string> _paramText = new();
+    private readonly Dictionary<string, bool> _paramBool = new();
+
+    private bool _running;
+    private string? _error;
+    private BacktestRun? _run;
+    private List<DateOnly> _dates = new();
+    private List<ChartSeries> _equitySeries = new();
+    private List<ChartSeries> _drawdownSeries = new();
+
+    private StrategyDescriptor Descriptor => StrategyCatalog.Get(_strategyId);
+
+    protected override void OnInitialized() => ResetParameters();
+
+    private void OnStrategyChanged(ChangeEventArgs e)
+    {
+        _strategyId = e.Value?.ToString() ?? _strategyId;
+        ResetParameters();
+    }
+
+    private void ResetParameters()
+    {
+        _paramText.Clear();
+        _paramBool.Clear();
+        foreach (var p in Descriptor.Parameters)
+        {
+            if (p.Type == typeof(bool))
+            {
+                _paramBool[p.PropertyName] = p.DefaultValue is true;
+            }
+            else
+            {
+                _paramText[p.PropertyName] = Convert.ToString(p.DefaultValue, CultureInfo.InvariantCulture) ?? "";
+            }
+        }
+    }
+
+    private static string Bounds(StrategyParameter p)
+    {
+        if (double.IsNaN(p.Min) || double.IsNaN(p.Max))
+        {
+            return "";
+        }
+
+        return $" ({p.Min.ToString(CultureInfo.InvariantCulture)} à {p.Max.ToString(CultureInfo.InvariantCulture)})";
+    }
+
+    private async Task RunAsync()
+    {
+        _error = null;
+        _running = true;
+        try
+        {
+            var run = await Service.RunAsync(BuildRequest());
+
+            _dates = run.Result.Equity.Select(e => e.Date).ToList();
+            _equitySeries = new List<ChartSeries>
+            {
+                new("Stratégie", "#2563eb", run.Result.Equity.Select(e => (double)e.Equity).ToList()),
+                new("Buy & Hold", "#9ca3af", run.Benchmark.Equity.Select(e => (double)e.Equity).ToList())
+            };
+            _drawdownSeries = new List<ChartSeries>
+            {
+                new("Stratégie", "#2563eb", EquityAnalysis.Drawdowns(run.Result.Equity)),
+                new("Buy & Hold", "#9ca3af", EquityAnalysis.Drawdowns(run.Benchmark.Equity))
+            };
+            _run = run;
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or FormatException
+                                       or OverflowException or KeyNotFoundException or MarketDataException)
+        {
+            _error = ex.Message;
+            _run = null;
+        }
+        finally
+        {
+            _running = false;
+        }
+    }
+
+    private BacktestRequest BuildRequest()
+    {
+        var symbols = new List<string> { _symbolA };
+        if (Descriptor.AssetCount == 2)
+        {
+            symbols.Add(_symbolB);
+        }
+
+        var parameters = new Dictionary<string, object>();
+        foreach (var p in Descriptor.Parameters)
+        {
+            if (p.Type == typeof(bool))
+            {
+                parameters[p.PropertyName] = _paramBool[p.PropertyName];
+            }
+            else
+            {
+                var text = _paramText[p.PropertyName];
+                if (string.IsNullOrWhiteSpace(text))
+                {
+                    throw new ArgumentException($"Le réglage « {p.Label} » est vide.");
+                }
+
+                parameters[p.PropertyName] = text.Trim();
+            }
+        }
+
+        var settings = new BacktestSettings
+        {
+            InitialCapital = ParseDecimal(_capital, "Capital de départ"),
+            FeeBps = ParseDecimal(_feeBps, "Frais"),
+            SlippageBps = ParseDecimal(_slippageBps, "Slippage")
+        };
+        if (settings.InitialCapital <= 0m || settings.FeeBps < 0m || settings.SlippageBps < 0m)
+        {
+            throw new ArgumentException("Le capital doit être positif, les frais et le slippage ne peuvent pas être négatifs.");
+        }
+
+        return new BacktestRequest(
+            _strategyId, symbols, _timeframe, ParseDate(_from, "début"), ParseDate(_to, "fin"), parameters, settings);
+    }
+
+    private static decimal ParseDecimal(string text, string label) =>
+        decimal.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var value)
+            ? value
+            : throw new ArgumentException($"Valeur invalide : {label}.");
+
+    private static DateOnly? ParseDate(string text, string label)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return null;
+        }
+
+        return DateOnly.TryParseExact(text, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
+            ? date
+            : throw new ArgumentException($"Date de {label} invalide.");
+    }
+
+    private static IEnumerable<(string Label, string Strategy, string Benchmark)> MetricRows(BacktestRun run)
+    {
+        var m = run.Metrics;
+        var b = run.BenchmarkMetrics;
+        yield return ("Capital final", Fmt.Money(m.FinalEquity), Fmt.Money(b.FinalEquity));
+        yield return ("Rendement cumulé", Fmt.Percent(m.TotalReturn), Fmt.Percent(b.TotalReturn));
+        yield return ("Rendement annualisé", Fmt.Percent(m.Cagr), Fmt.Percent(b.Cagr));
+        yield return ("Rendement moyen par période", Fmt.Percent(m.AverageReturn), Fmt.Percent(b.AverageReturn));
+        yield return ("Volatilité annualisée", Fmt.Percent(m.Volatility), Fmt.Percent(b.Volatility));
+        yield return ("Ratio de Sharpe", Fmt.Number(m.Sharpe), Fmt.Number(b.Sharpe));
+        yield return ("Drawdown maximal", Fmt.Percent(m.MaxDrawdown), Fmt.Percent(b.MaxDrawdown));
+        yield return ("Ordres exécutés", m.TradeCount.ToString(CultureInfo.InvariantCulture), b.TradeCount.ToString(CultureInfo.InvariantCulture));
+        yield return ("Positions clôturées", m.ClosedTradeCount.ToString(CultureInfo.InvariantCulture), b.ClosedTradeCount.ToString(CultureInfo.InvariantCulture));
+        yield return ("Taux de réussite", Fmt.Percent(m.WinRate), Fmt.Percent(b.WinRate));
+    }
+}
