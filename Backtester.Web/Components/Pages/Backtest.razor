@@ -59,11 +59,11 @@
                 <div class="row g-2 mb-2">
                     <div class="col-6">
                         <label class="form-label small">Début (facultatif)</label>
-                        <input class="form-control form-control-sm" type="date" @bind="_from" />
+                        <input class="form-control form-control-sm" type="date" value="@_from" @onchange="@(e => _from = e.Value?.ToString() ?? string.Empty)" />
                     </div>
                     <div class="col-6">
                         <label class="form-label small">Fin (facultatif)</label>
-                        <input class="form-control form-control-sm" type="date" @bind="_to" />
+                        <input class="form-control form-control-sm" type="date" value="@_to" @onchange="@(e => _to = e.Value?.ToString() ?? string.Empty)" />
                     </div>
                 </div>
 
