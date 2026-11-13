@@ -1,0 +1,25 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+TestResults/
+*.nupkg
+
+# IDE
+.vs/
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+
+# Secrets et données locales (ne jamais commiter la clé API)
+appsettings.Development.json
+secrets.json
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+data/
+reports/output/
