@@ -68,3 +68,14 @@ Limite connue : prix ajustés des splits ; les dividendes semblent non inclus (r
 - Max drawdown : plus forte baisse relative depuis un sommet (valeur négative).
 - Trade fermé = exécution dont le gain réalisé est non nul ; taux de trades gagnants = gagnants / fermés (frais inclus).
 - Limite : un Sharpe ou un CAGR calculé sur une période courte est peu significatif ; à rappeler dans le rapport.
+
+## Stratégies (module Strategies)
+- Les stratégies ne gardent aucun état : à chaque clôture, elles recalculent les poids de tout l'historique visible et retiennent le dernier. Simple, testable, sans look-ahead ; coût en O(n²) acceptable pour quelques milliers de barres.
+- Découverte par réflexion : toute classe marquée `[StrategyInfo]` apparaît dans le catalogue ; ses propriétés marquées `[Param]` alimentent le formulaire de l'interface (D12).
+- Croisement SMA : achat au croisement haussier, sortie au croisement baissier (seuls les croisements observés déclenchent, pas l'état initial).
+- RSI : achat sous le seuil de survente, sortie au-dessus du seuil de surachat, position conservée entre les deux.
+- Bollinger : achat sous la bande basse ; sortie à la moyenne par défaut (le guide du sujet propose la bande haute, disponible en option) — écart assumé : sortir à la bande haute maintient la position très longtemps.
+- MACD : croisement MACD / ligne de signal (momentum « simple » : ROC non retenu).
+- Breakout : achat si la clôture dépasse le plus haut des N barres précédentes, sortie sous le plus bas des M barres précédentes (canal de Donchian).
+- Ratio trading : z-score du log-ratio A/B ; entrée à ±EntryZ, sortie quand |z| repasse sous ExitZ ; jambes de 50 % (exposition brute 100 %).
+- Buy & Hold : benchmark.
