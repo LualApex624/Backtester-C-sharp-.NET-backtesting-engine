@@ -51,3 +51,11 @@ Limite connue : prix ajustés des splits ; les dividendes semblent non inclus (r
 | D15 | Graphiques : Blazor-ApexCharts, compatibilité à vérifier |
 | D16 | Rapport : HTML autonome imprimable d'abord, PDF ensuite si le temps le permet |
 | D17 | Tests xUnit (indicateurs, moteur, anti look-ahead) ; clé API via user-secrets |
+
+## Précisions du moteur (module Engine)
+- Un symbole n'est négocié que lorsque son poids cible change ; entre deux signaux, la position dérive avec le prix (pas de rééquilibrage quotidien).
+- D19 : exposition brute (somme des |poids|) plafonnée à 100 % par défaut — pas de levier caché.
+- Parts fractionnaires ; dimensionnement avec une marge pour les frais et le slippage.
+- Prix de revient moyen, frais inclus : le gain réalisé de chaque exécution de clôture est net de frais.
+- Pas de frais d'emprunt ni d'appel de marge sur les positions courtes (simplification à signaler dans le rapport).
+- Dates alignées par jointure interne entre les symboles.
