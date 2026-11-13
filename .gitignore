@@ -23,3 +23,4 @@ secrets.json
 *.sqlite
 /data/
 reports/output/
+market-data/
