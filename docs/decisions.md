@@ -11,7 +11,7 @@ Dernière mise à jour : 2026-11-13. Chaque décision a été validée avant imp
 | # | Décision | Justification |
 |---|---|---|
 | D1 | JetBrains Rider | Outil déjà utilisé |
-| D2 | Monolithe modulaire : 2 projets (`Backtester.Web`, `Backtester.Tests`), dossiers `Domain/`, `Data/`, `Engine/`, `Strategies/`, `Web/` | Moins de setup ; `Domain` et `Engine` ne dépendent jamais de `Web` |
+| D2 | Monolithe modulaire : 2 projets (`Backtester.Web`, `Backtester.Tests`), dossiers `Domain/`, `Data/`, `Engine/`, `Indicators/`, `Strategies/`, `Web/` | Moins de setup ; `Domain` et `Engine` ne dépendent jamais de `Web` |
 | D3 | Repo privé, branche par module, Conventional Commits, CI GitHub Actions (build + tests) | Historique lisible, `main` toujours fonctionnel |
 
 ## Données
