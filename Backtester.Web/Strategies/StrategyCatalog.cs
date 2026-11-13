@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Reflection;
+using Backtester.Web.Domain;
 
 namespace Backtester.Web.Strategies;
 
