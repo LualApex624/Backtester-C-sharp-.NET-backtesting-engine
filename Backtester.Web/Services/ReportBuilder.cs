@@ -7,7 +7,7 @@ using Backtester.Web.Strategies;
 
 namespace Backtester.Web.Services;
 
-/// <summary>Génère un rapport HTML autonome (styles et graphiques intégrés), imprimable en PDF depuis le navigateur.</summary>
+/// <summary>Generates a standalone HTML report (styles and charts embedded), printable to PDF from the browser.</summary>
 public static class ReportBuilder
 {
     private const string Css = """
@@ -31,29 +31,29 @@ public static class ReportBuilder
         var daily = run.Request.Timeframe == Timeframe.Daily;
 
         var sb = new StringBuilder();
-        sb.Append("<!DOCTYPE html><html lang=\"fr\"><head><meta charset=\"utf-8\"><title>Rapport de backtest — ")
+        sb.Append("<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Backtest report — ")
           .Append(E(run.Result.StrategyName)).Append("</title><style>").Append(Css).Append("</style></head><body>");
 
-        sb.Append("<h1>Rapport de backtest</h1>");
-        sb.Append("<p class=\"muted\">Généré le ").Append(generatedAt.ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture)).Append("</p>");
+        sb.Append("<h1>Backtest report</h1>");
+        sb.Append("<p class=\"muted\">Generated on ").Append(generatedAt.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)).Append("</p>");
 
-        // 1. Résumé
-        sb.Append("<h2>1. Résumé</h2><p>")
-          .Append(E($"Sur la période du {dates[0]:yyyy-MM-dd} au {dates[^1]:yyyy-MM-dd} ({dates.Count} barres {(daily ? "journalières" : "hebdomadaires")}), " +
-                    $"la stratégie « {run.Result.StrategyName} » sur {string.Join(" / ", run.Symbols)} a obtenu un rendement cumulé de {Fmt.Percent(m.TotalReturn)}, " +
-                    $"contre {Fmt.Percent(b.TotalReturn)} pour un simple Buy & Hold. Son drawdown maximal est de {Fmt.Percent(m.MaxDrawdown)} " +
-                    $"(Buy & Hold : {Fmt.Percent(b.MaxDrawdown)}) et son ratio de Sharpe de {Fmt.Number(m.Sharpe)} (Buy & Hold : {Fmt.Number(b.Sharpe)})."))
+        // 1. Summary
+        sb.Append("<h2>1. Summary</h2><p>")
+          .Append(E($"Over the period from {dates[0]:yyyy-MM-dd} to {dates[^1]:yyyy-MM-dd} ({dates.Count} {(daily ? "daily" : "weekly")} bars), " +
+                    $"the strategy \"{run.Result.StrategyName}\" on {string.Join(" / ", run.Symbols)} returned {Fmt.Percent(m.TotalReturn)} cumulatively, " +
+                    $"against {Fmt.Percent(b.TotalReturn)} for a simple Buy & Hold. Its maximum drawdown is {Fmt.Percent(m.MaxDrawdown)} " +
+                    $"(Buy & Hold: {Fmt.Percent(b.MaxDrawdown)}) and its Sharpe ratio is {Fmt.Number(m.Sharpe)} (Buy & Hold: {Fmt.Number(b.Sharpe)})."))
           .Append("</p>");
 
         // 2. Configuration
         sb.Append("<h2>2. Configuration</h2><table>");
-        Row(sb, "Stratégie", $"{descriptor.DisplayName} — {run.Result.StrategyName}");
+        Row(sb, "Strategy", $"{descriptor.DisplayName} — {run.Result.StrategyName}");
         Row(sb, "Description", descriptor.Description);
-        Row(sb, "Actif(s)", string.Join(" / ", run.Symbols));
-        Row(sb, "Fréquence", daily ? "Journalière" : "Hebdomadaire");
-        Row(sb, "Période analysée", $"{dates[0]:yyyy-MM-dd} → {dates[^1]:yyyy-MM-dd}");
-        Row(sb, "Capital de départ", Fmt.Money(settings.InitialCapital));
-        Row(sb, "Frais / slippage", $"{settings.FeeBps.ToString(CultureInfo.InvariantCulture)} bps / {settings.SlippageBps.ToString(CultureInfo.InvariantCulture)} bps par ordre");
+        Row(sb, "Asset(s)", string.Join(" / ", run.Symbols));
+        Row(sb, "Frequency", daily ? "Daily" : "Weekly");
+        Row(sb, "Period analyzed", $"{dates[0]:yyyy-MM-dd} → {dates[^1]:yyyy-MM-dd}");
+        Row(sb, "Starting capital", Fmt.Money(settings.InitialCapital));
+        Row(sb, "Fees / slippage", $"{settings.FeeBps.ToString(CultureInfo.InvariantCulture)} bps / {settings.SlippageBps.ToString(CultureInfo.InvariantCulture)} bps per order");
         foreach (var p in descriptor.Parameters)
         {
             var value = run.Request.Parameters is not null && run.Request.Parameters.TryGetValue(p.PropertyName, out var given)
@@ -65,7 +65,7 @@ public static class ReportBuilder
         sb.Append("</table>");
 
         // 3. Performance
-        sb.Append("<h2>3. Performance</h2><table><tr><th></th><th class=\"n\">Stratégie</th><th class=\"n\">Buy &amp; Hold</th></tr>");
+        sb.Append("<h2>3. Performance</h2><table><tr><th></th><th class=\"n\">Strategy</th><th class=\"n\">Buy &amp; Hold</th></tr>");
         foreach (var (label, strategy, benchmark) in RunSummary.MetricRows(run))
         {
             sb.Append("<tr><td>").Append(E(label)).Append("</td><td class=\"n\">").Append(E(strategy))
@@ -74,14 +74,14 @@ public static class ReportBuilder
 
         sb.Append("</table>");
 
-        // 4. Graphiques
-        sb.Append("<h2>4. Graphiques</h2><div class=\"chart\"><h3>Valeur du portefeuille</h3>");
+        // 4. Charts
+        sb.Append("<h2>4. Charts</h2><div class=\"chart\"><h3>Portfolio value</h3>");
         sb.Append(SvgCharts.Line(
-            "Valeur du portefeuille",
+            "Portfolio value",
             dates,
             new[]
             {
-                new ChartSeries("Stratégie", "#2563eb", equity.Select(e => (double)e.Equity).ToList()),
+                new ChartSeries("Strategy", "#2563eb", equity.Select(e => (double)e.Equity).ToList()),
                 new ChartSeries("Buy & Hold", "#9ca3af", run.Benchmark.Equity.Select(e => (double)e.Equity).ToList())
             }));
         sb.Append("</div><div class=\"chart\"><h3>Drawdown</h3>");
@@ -90,27 +90,27 @@ public static class ReportBuilder
             dates,
             new[]
             {
-                new ChartSeries("Stratégie", "#2563eb", EquityAnalysis.Drawdowns(equity)),
+                new ChartSeries("Strategy", "#2563eb", EquityAnalysis.Drawdowns(equity)),
                 new ChartSeries("Buy & Hold", "#9ca3af", EquityAnalysis.Drawdowns(run.Benchmark.Equity))
             },
             percent: true));
         sb.Append("</div>");
 
-        // 5. Ordres
+        // 5. Orders
         var fills = run.Result.Fills;
-        sb.Append("<h2>5. Ordres exécutés (").Append(fills.Count).Append(")</h2>");
+        sb.Append("<h2>5. Orders executed (").Append(fills.Count).Append(")</h2>");
         if (fills.Count == 0)
         {
-            sb.Append("<p>Aucun ordre : la stratégie n'a déclenché aucun signal sur la période.</p>");
+            sb.Append("<p>No orders: the strategy never triggered a signal over the period.</p>");
         }
         else
         {
-            sb.Append("<table><tr><th>Date</th><th>Actif</th><th>Sens</th><th class=\"n\">Quantité</th><th class=\"n\">Prix</th><th class=\"n\">Frais</th><th class=\"n\">Gain réalisé</th></tr>");
+            sb.Append("<table><tr><th>Date</th><th>Asset</th><th>Side</th><th class=\"n\">Quantity</th><th class=\"n\">Price</th><th class=\"n\">Fee</th><th class=\"n\">Realized gain</th></tr>");
             foreach (var fill in fills.Take(maxOrders))
             {
                 sb.Append("<tr><td>").Append(fill.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))
                   .Append("</td><td>").Append(E(fill.Symbol))
-                  .Append("</td><td>").Append(fill.Quantity > 0 ? "Achat" : "Vente")
+                  .Append("</td><td>").Append(fill.Quantity > 0 ? "Buy" : "Sell")
                   .Append("</td><td class=\"n\">").Append(E(Fmt.Quantity(Math.Abs(fill.Quantity))))
                   .Append("</td><td class=\"n\">").Append(E(Fmt.Money(fill.Price)))
                   .Append("</td><td class=\"n\">").Append(E(Fmt.Money(fill.Fee)))
@@ -121,18 +121,18 @@ public static class ReportBuilder
             sb.Append("</table>");
             if (fills.Count > maxOrders)
             {
-                sb.Append("<p class=\"muted\">Seuls les ").Append(maxOrders).Append(" premiers ordres sont listés.</p>");
+                sb.Append("<p class=\"muted\">Only the first ").Append(maxOrders).Append(" orders are listed.</p>");
             }
         }
 
-        // 6. Hypothèses et limites
-        sb.Append("<h2>6. Hypothèses et limites</h2><ul>")
-          .Append("<li>Le signal est calculé à la clôture d'une barre et exécuté à l'ouverture de la suivante : la stratégie ne voit jamais le futur.</li>")
-          .Append("<li>Chaque ordre supporte des frais et un slippage (voir la configuration) ; la position moyenne intègre ces frais.</li>")
-          .Append("<li>Les prix sont ajustés des splits mais sans dividendes : les rendements sont des rendements « prix », donc sous-estimés pour les actions qui distribuent.</li>")
-          .Append("<li>Pas de levier (exposition brute ≤ 100 %), pas de taxes, pas d'impact de marché, liquidité supposée suffisante.</li>")
-          .Append("<li>Le ratio de Sharpe utilise un taux sans risque nul et l'écart-type d'échantillon, annualisé par √252 (journalier) ou √52 (hebdomadaire).</li>")
-          .Append("<li>Une seule période et un seul jeu de paramètres : sans test hors échantillon, un bon résultat passé ne prouve pas une performance future.</li>")
+        // 6. Assumptions and limitations
+        sb.Append("<h2>6. Assumptions and limitations</h2><ul>")
+          .Append("<li>The signal is computed at a bar's close and executed at the next bar's open: the strategy never sees the future.</li>")
+          .Append("<li>Every order bears fees and slippage (see the configuration); the average position cost includes these fees.</li>")
+          .Append("<li>Prices are split-adjusted but exclude dividends: returns are price returns, so they are understated for dividend-paying stocks.</li>")
+          .Append("<li>No leverage (gross exposure ≤ 100%), no taxes, no market impact, liquidity assumed sufficient.</li>")
+          .Append("<li>The Sharpe ratio uses a zero risk-free rate and the sample standard deviation, annualized by √252 (daily) or √52 (weekly).</li>")
+          .Append("<li>A single period and a single parameter set: without out-of-sample testing, a good past result does not prove future performance.</li>")
           .Append("</ul></body></html>");
 
         return sb.ToString();

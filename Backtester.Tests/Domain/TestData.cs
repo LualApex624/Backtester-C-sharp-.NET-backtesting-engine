@@ -4,7 +4,7 @@ namespace Backtester.Tests.Domain;
 
 internal static class TestData
 {
-    /// <summary>Barres journalières consécutives, clôtures 100, 101, 102…</summary>
+    /// <summary>Consecutive daily bars, closes 100, 101, 102…</summary>
     public static List<Bar> Bars(int count, decimal startClose = 100m)
     {
         var list = new List<Bar>();

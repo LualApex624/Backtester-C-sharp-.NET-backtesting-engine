@@ -1,6 +1,6 @@
 namespace Backtester.Web.Domain;
 
-/// <summary>Ce qu'une stratégie voit à la clôture d'une barre : l'historique de chaque symbole, jusqu'à la barre courante incluse.</summary>
+/// <summary>What a strategy sees at a bar's close: the history of each symbol, up to and including the current bar.</summary>
 public sealed class StrategyContext
 {
     private readonly Dictionary<string, BarHistory> _histories;
@@ -19,5 +19,5 @@ public sealed class StrategyContext
     public BarHistory History(string symbol) =>
         _histories.TryGetValue(symbol.Trim(), out var history)
             ? history
-            : throw new KeyNotFoundException($"Symbole inconnu dans le contexte : {symbol}.");
+            : throw new KeyNotFoundException($"Unknown symbol in context: {symbol}.");
 }

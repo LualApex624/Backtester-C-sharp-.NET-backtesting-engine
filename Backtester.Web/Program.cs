@@ -8,8 +8,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
-// Données : cache local autour de Twelve Data ; à défaut, fichiers CSV du dossier market-data/csv.
-// La clé API ne va JAMAIS dans le code : « dotnet user-secrets set "TwelveData:ApiKey" "..." ».
+// Data: local cache around Twelve Data; otherwise, CSV files from the market-data/csv folder.
+// The API key NEVER goes in the code: "dotnet user-secrets set "TwelveData:ApiKey" "..."".
 builder.Services.AddSingleton<IMarketDataProvider>(sp =>
 {
     var configuration = sp.GetRequiredService<IConfiguration>();

@@ -1,8 +1,8 @@
 namespace Backtester.Web.Domain;
 
 /// <summary>
-/// Poids cibles par symbole (décision D18), en fraction de la valeur du portefeuille :
-/// +1 = 100 % long, 0 = pas de position, -0,5 = 50 % short. Un symbole absent vaut 0.
+/// Target weights per symbol (decision D18), as a fraction of portfolio value:
+/// +1 = 100% long, 0 = no position, -0.5 = 50% short. A missing symbol counts as 0.
 /// </summary>
 public sealed class TargetWeights
 {
@@ -23,7 +23,7 @@ public sealed class TargetWeights
     {
         if (string.IsNullOrWhiteSpace(symbol))
         {
-            throw new ArgumentException("Le symbole est obligatoire.", nameof(symbol));
+            throw new ArgumentException("The symbol is required.", nameof(symbol));
         }
 
         return symbol.Trim().ToUpperInvariant();

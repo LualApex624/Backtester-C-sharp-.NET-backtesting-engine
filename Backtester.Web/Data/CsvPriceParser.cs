@@ -4,8 +4,8 @@ using Backtester.Web.Domain;
 namespace Backtester.Web.Data;
 
 /// <summary>
-/// Lit un fichier CSV de prix. Colonnes reconnues (insensible à la casse) : date (ou datetime), open, high, low, close,
-/// volume (facultatif). Séparateur « , » ou « ; » détecté automatiquement. L'ordre des lignes n'a pas d'importance.
+/// Reads a CSV file of prices. Recognized columns (case-insensitive): date (or datetime), open, high, low, close,
+/// volume (optional). The "," or ";" separator is detected automatically. Row order does not matter.
 /// </summary>
 public static class CsvPriceParser
 {
@@ -16,7 +16,7 @@ public static class CsvPriceParser
         var headerLine = ReadNextNonEmptyLine(reader, out var lineNumber);
         if (headerLine is null)
         {
-            throw new MarketDataException("Le fichier CSV est vide.");
+            throw new MarketDataException("The CSV file is empty.");
         }
 
         var separator = headerLine.Count(c => c == ';') > headerLine.Count(c => c == ',') ? ';' : ',';
@@ -32,7 +32,7 @@ public static class CsvPriceParser
         if (dateIndex < 0 || openIndex < 0 || highIndex < 0 || lowIndex < 0 || closeIndex < 0)
         {
             throw new MarketDataException(
-                "Colonnes obligatoires : date, open, high, low, close (volume est facultatif).");
+                "Required columns: date, open, high, low, close (volume is optional).");
         }
 
         var bars = new List<Bar>();
@@ -43,7 +43,7 @@ public static class CsvPriceParser
             var maxIndex = new[] { dateIndex, openIndex, highIndex, lowIndex, closeIndex }.Max();
             if (cells.Count <= maxIndex)
             {
-                throw new MarketDataException($"Ligne {lineNumber} : colonnes manquantes.");
+                throw new MarketDataException($"Line {lineNumber}: missing columns.");
             }
 
             var date = ParseDate(cells[dateIndex], lineNumber);
@@ -62,7 +62,7 @@ public static class CsvPriceParser
 
         if (bars.Count == 0)
         {
-            throw new MarketDataException("Le fichier CSV ne contient aucune ligne de données.");
+            throw new MarketDataException("The CSV file contains no data rows.");
         }
 
         try
@@ -116,14 +116,14 @@ public static class CsvPriceParser
 
     private static DateOnly ParseDate(string text, int lineNumber)
     {
-        // Accepte « 2026-11-12 » et « 2026-11-12 00:00:00 » : on ne garde que la date.
+        // Accepts "2026-11-12" and "2026-11-12 00:00:00": only the date part is kept.
         var datePart = text.Length >= 10 ? text[..10] : text;
         if (DateOnly.TryParseExact(datePart, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
         {
             return date;
         }
 
-        throw new MarketDataException($"Ligne {lineNumber} : date invalide « {text} » (format attendu : AAAA-MM-JJ).");
+        throw new MarketDataException($"Line {lineNumber}: invalid date \"{text}\" (expected format: YYYY-MM-DD).");
     }
 
     private static decimal ParseNumber(string text, string column, int lineNumber)
@@ -133,6 +133,6 @@ public static class CsvPriceParser
             return value;
         }
 
-        throw new MarketDataException($"Ligne {lineNumber} : valeur invalide « {text} » dans la colonne {column}.");
+        throw new MarketDataException($"Line {lineNumber}: invalid value \"{text}\" in column {column}.");
     }
 }

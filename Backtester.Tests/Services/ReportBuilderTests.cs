@@ -32,11 +32,11 @@ public class ReportBuilderTests
 
         Assert.StartsWith("<!DOCTYPE html>", html);
         Assert.Contains("<style>", html);
-        Assert.Equal(2, html.Split("<svg ").Length - 1);       // courbe d'équité + drawdown
-        Assert.Contains("Ratio de Sharpe", html);
+        Assert.Equal(2, html.Split("<svg ").Length - 1);       // equity curve + drawdown
+        Assert.Contains("Sharpe ratio", html);
         Assert.Contains("Buy &amp; Hold", html);
         Assert.DoesNotContain("<script", html);
-        Assert.DoesNotContain("http://", html.Replace("http://www.w3.org/2000/svg", ""));   // aucune ressource externe
+        Assert.DoesNotContain("http://", html.Replace("http://www.w3.org/2000/svg", ""));   // no external resources
     }
 
     [Fact]
@@ -44,7 +44,7 @@ public class ReportBuilderTests
     {
         var html = ReportBuilder.Build(await SampleRun(), DateTime.Now);
 
-        Assert.Contains("Croisement SMA 21/88", html);
+        Assert.Contains("SMA Crossover 21/88", html);
         Assert.Contains("<td>21</td>", html);
         Assert.Contains("<td>88</td>", html);
         Assert.Contains("AAA", html);
@@ -59,9 +59,9 @@ public class ReportBuilderTests
 
         if (run.Result.Fills.Count > 1)
         {
-            Assert.Contains("Seuls les 1 premiers ordres", html);
+            Assert.Contains("Only the first 1 orders", html);
         }
 
-        Assert.Contains("Hypothèses et limites", html);
+        Assert.Contains("Assumptions and limitations", html);
     }
 }

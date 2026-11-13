@@ -2,7 +2,7 @@ using Backtester.Web.Domain;
 
 namespace Backtester.Web.Data;
 
-/// <summary>Essaie la source principale ; si elle échoue, essaie la source de secours.</summary>
+/// <summary>Tries the primary source; if it fails, tries the fallback source.</summary>
 public sealed class FallbackMarketDataProvider : IMarketDataProvider
 {
     private readonly IMarketDataProvider _primary;
@@ -29,7 +29,7 @@ public sealed class FallbackMarketDataProvider : IMarketDataProvider
             catch (MarketDataException secondaryError)
             {
                 throw new MarketDataException(
-                    $"{primaryError.Message} — Secours CSV : {secondaryError.Message}", primaryError);
+                    $"{primaryError.Message} — CSV fallback: {secondaryError.Message}", primaryError);
             }
         }
     }

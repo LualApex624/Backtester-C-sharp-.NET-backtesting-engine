@@ -3,11 +3,11 @@ using Backtester.Web.Domain;
 namespace Backtester.Web.Engine;
 
 /// <summary>
-/// Moteur bar par bar (décisions D7 à D10, D18).
-/// À la clôture de la barre t, la stratégie renvoie des poids cibles ; ils sont exécutés à l'OUVERTURE de t+1.
-/// Un symbole n'est négocié que si son poids cible change (les positions dérivent avec les prix entre deux signaux).
-/// Parts fractionnaires. La trésorerie peut devenir très légèrement négative lors d'une rotation complète
-/// (frais), ce qui revient à un petit découvert : simplification assumée.
+/// Bar-by-bar engine (decisions D7 to D10, D18).
+/// At the close of bar t, the strategy returns target weights; they are executed at the OPEN of t+1.
+/// A symbol is only traded when its target weight changes (positions drift with prices between signals).
+/// Fractional shares. Cash can become very slightly negative on a full rotation
+/// (fees), which amounts to a tiny overdraft: an accepted simplification.
 /// </summary>
 public sealed class BacktestEngine
 {
@@ -19,17 +19,17 @@ public sealed class BacktestEngine
 
         if (settings.InitialCapital <= 0m)
         {
-            throw new ArgumentException("Le capital initial doit être strictement positif.", nameof(settings));
+            throw new ArgumentException("Initial capital must be strictly positive.", nameof(settings));
         }
 
         if (settings.FeeBps < 0m || settings.SlippageBps < 0m)
         {
-            throw new ArgumentException("Les frais et le slippage ne peuvent pas être négatifs.", nameof(settings));
+            throw new ArgumentException("Fees and slippage cannot be negative.", nameof(settings));
         }
 
         if (settings.MaxGrossExposure <= 0m)
         {
-            throw new ArgumentException("L'exposition brute maximale doit être strictement positive.", nameof(settings));
+            throw new ArgumentException("Maximum gross exposure must be strictly positive.", nameof(settings));
         }
 
         var feeRate = settings.FeeBps / 10_000m;
@@ -48,7 +48,7 @@ public sealed class BacktestEngine
         {
             var date = market.Dates[t];
 
-            // 1) Ouverture de la barre t : on exécute les poids décidés à la clôture de t-1.
+            // 1) Open of bar t: execute the weights decided at the close of t-1.
             if (pending is not null)
             {
                 var equityOpen = cash + symbols.Sum(s => positions[s].Quantity * market.BarAt(s, t).Open);
@@ -59,13 +59,13 @@ public sealed class BacktestEngine
                         var weight = pending[symbol];
                         if (Math.Abs(weight - lastTargets[symbol]) < 0.000000001m)
                         {
-                            continue; // pas de changement de signal : pas de trade
+                            continue; // signal unchanged: no trade
                         }
 
                         lastTargets[symbol] = weight;
                         var open = market.BarAt(symbol, t).Open;
 
-                        // On dimensionne avec une marge pour les coûts, afin de ne pas dépasser le capital.
+                        // Size with a margin for costs so the capital is not exceeded.
                         var targetQuantity = weight * equityOpen / (open * (1m + costRate));
                         var delta = targetQuantity - positions[symbol].Quantity;
                         if (delta == 0m)
@@ -86,15 +86,15 @@ public sealed class BacktestEngine
                 pending = null;
             }
 
-            // 2) Clôture de la barre t : valorisation du portefeuille.
+            // 2) Close of bar t: mark the portfolio to market.
             var equityClose = cash + symbols.Sum(s => positions[s].Quantity * market.BarAt(s, t).Close);
             equityCurve.Add(new EquityPoint(date, equityClose));
 
-            // 3) Décision de la stratégie (elle ne voit que le passé) ; exécutée à l'ouverture suivante.
+            // 3) Strategy decision (it only sees the past); executed at the next open.
             if (t < market.Count - 1 && t + 1 >= strategy.WarmupBars)
             {
                 var weights = strategy.OnBar(market.CreateContext(t))
-                    ?? throw new InvalidOperationException($"La stratégie « {strategy.Name} » a renvoyé null.");
+                    ?? throw new InvalidOperationException($"Strategy \"{strategy.Name}\" returned null.");
                 ValidateWeights(weights, symbols, settings.MaxGrossExposure);
                 pending = symbols.ToDictionary(s => s, s => weights.Get(s));
             }
@@ -110,7 +110,7 @@ public sealed class BacktestEngine
         {
             if (!symbols.Contains(symbol))
             {
-                throw new InvalidOperationException($"Poids défini pour un symbole absent du marché : {symbol}.");
+                throw new InvalidOperationException($"Weight set for a symbol that is not in the market: {symbol}.");
             }
 
             gross += Math.Abs(weight);
@@ -119,13 +119,13 @@ public sealed class BacktestEngine
         if (gross > maxGross + 0.000001m)
         {
             throw new InvalidOperationException(
-                $"Exposition brute {gross:P0} supérieure au maximum autorisé {maxGross:P0}.");
+                $"Gross exposure {gross:P0} exceeds the allowed maximum {maxGross:P0}.");
         }
     }
 
     /// <summary>
-    /// Met à jour la position (coût moyen) et renvoie le gain réalisé. Les frais sont intégrés au prix de revient :
-    /// prix effectif = prix d'exécution + signe × frais / quantité.
+    /// Updates the position (average cost) and returns the realized gain. Fees are folded into the cost basis:
+    /// effective price = fill price + sign × fee / quantity.
     /// </summary>
     private static decimal ApplyFill(Position position, decimal delta, decimal fillPrice, decimal fee)
     {
@@ -134,7 +134,7 @@ public sealed class BacktestEngine
 
         if (position.Quantity == 0m || Math.Sign(position.Quantity) == Math.Sign(delta))
         {
-            // Ouverture ou renforcement de la position.
+            // Opening or adding to the position.
             var newQuantity = position.Quantity + delta;
             position.AveragePrice =
                 (position.AveragePrice * Math.Abs(position.Quantity) + effectivePrice * Math.Abs(delta))
@@ -143,7 +143,7 @@ public sealed class BacktestEngine
         }
         else
         {
-            // Réduction, clôture ou inversion de la position.
+            // Reducing, closing or reversing the position.
             var closed = Math.Min(Math.Abs(delta), Math.Abs(position.Quantity));
             realized = closed * (effectivePrice - position.AveragePrice) * Math.Sign(position.Quantity);
 
@@ -154,7 +154,7 @@ public sealed class BacktestEngine
             }
             else if (Math.Sign(newQuantity) != Math.Sign(position.Quantity))
             {
-                position.AveragePrice = effectivePrice; // inversion : le reste ouvre une nouvelle position
+                position.AveragePrice = effectivePrice; // reversal: the remainder opens a new position
             }
 
             position.Quantity = newQuantity;

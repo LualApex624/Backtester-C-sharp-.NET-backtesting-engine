@@ -4,7 +4,7 @@ using Backtester.Web.Domain;
 
 namespace Backtester.Web.Strategies;
 
-/// <summary>Un paramètre réglable d'une stratégie, tel que l'interface l'affiche.</summary>
+/// <summary>An adjustable strategy parameter, as the UI displays it.</summary>
 public sealed record StrategyParameter(
     string PropertyName,
     string Label,
@@ -14,7 +14,7 @@ public sealed record StrategyParameter(
     object? DefaultValue,
     string Description);
 
-/// <summary>Description d'une stratégie disponible.</summary>
+/// <summary>Description of an available strategy.</summary>
 public sealed record StrategyDescriptor(
     string Id,
     string DisplayName,
@@ -24,8 +24,8 @@ public sealed record StrategyDescriptor(
     IReadOnlyList<StrategyParameter> Parameters);
 
 /// <summary>
-/// Découvre par réflexion toutes les classes marquées <see cref="StrategyInfoAttribute"/> (décision D12) :
-/// ajouter une stratégie, c'est ajouter une classe, sans toucher au catalogue ni à l'interface.
+/// Discovers by reflection every class marked with <see cref="StrategyInfoAttribute"/> (decision D12):
+/// adding a strategy means adding a class, without touching the catalog or the UI.
 /// </summary>
 public static class StrategyCatalog
 {
@@ -35,9 +35,9 @@ public static class StrategyCatalog
 
     public static StrategyDescriptor Get(string id) =>
         All.FirstOrDefault(d => d.Id == id)
-        ?? throw new KeyNotFoundException($"Stratégie inconnue : {id}.");
+        ?? throw new KeyNotFoundException($"Unknown strategy: {id}.");
 
-    /// <summary>Crée une stratégie avec les paramètres donnés (les autres gardent leur valeur par défaut) et lie ses symboles.</summary>
+    /// <summary>Creates a strategy with the given parameters (others keep their default) and binds its symbols.</summary>
     public static IStrategy Create(
         string id,
         IReadOnlyDictionary<string, object>? values = null,
@@ -51,7 +51,7 @@ public static class StrategyCatalog
             foreach (var (name, raw) in values)
             {
                 var parameter = descriptor.Parameters.FirstOrDefault(p => p.PropertyName == name)
-                    ?? throw new ArgumentException($"Paramètre inconnu : {name}.", nameof(values));
+                    ?? throw new ArgumentException($"Unknown parameter: {name}.", nameof(values));
 
                 var converted = Convert.ChangeType(raw, parameter.Type, CultureInfo.InvariantCulture);
                 if (parameter.Type != typeof(bool))
@@ -62,7 +62,7 @@ public static class StrategyCatalog
                     if (tooLow || tooHigh)
                     {
                         throw new ArgumentException(
-                            $"Paramètre « {parameter.Label} » hors limites [{parameter.Min} ; {parameter.Max}].",
+                            $"Parameter \"{parameter.Label}\" is out of range [{parameter.Min}; {parameter.Max}].",
                             nameof(values));
                     }
                 }
@@ -76,7 +76,7 @@ public static class StrategyCatalog
             if (symbols.Count < descriptor.AssetCount)
             {
                 throw new ArgumentException(
-                    $"« {descriptor.DisplayName} » nécessite {descriptor.AssetCount} actif(s).", nameof(symbols));
+                    $"\"{descriptor.DisplayName}\" needs {descriptor.AssetCount} asset(s).", nameof(symbols));
             }
 
             if (strategy is ISymbolBound bound)

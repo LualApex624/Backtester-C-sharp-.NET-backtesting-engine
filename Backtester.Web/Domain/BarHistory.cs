@@ -3,9 +3,9 @@ using System.Collections;
 namespace Backtester.Web.Domain;
 
 /// <summary>
-/// Vue en lecture seule sur les <c>visibleCount</c> premières barres d'une série.
-/// C'est le mécanisme anti look-ahead : une stratégie ne peut lire que le passé,
-/// toute tentative d'accès à une barre future lève une exception.
+/// Read-only view of the first <c>visibleCount</c> bars of a series.
+/// This is the anti look-ahead mechanism: a strategy can only read the past,
+/// and any attempt to access a future bar throws an exception.
 /// </summary>
 public sealed class BarHistory : IReadOnlyList<Bar>
 {
@@ -16,7 +16,7 @@ public sealed class BarHistory : IReadOnlyList<Bar>
         ArgumentNullException.ThrowIfNull(all);
         if (visibleCount < 0 || visibleCount > all.Count)
         {
-            throw new ArgumentOutOfRangeException(nameof(visibleCount), "Nombre de barres visibles invalide.");
+            throw new ArgumentOutOfRangeException(nameof(visibleCount), "Invalid number of visible bars.");
         }
 
         _all = all;
@@ -28,9 +28,9 @@ public sealed class BarHistory : IReadOnlyList<Bar>
     public Bar this[int index] =>
         (uint)index < (uint)Count
             ? _all[index]
-            : throw new ArgumentOutOfRangeException(nameof(index), "Barre dans le futur : accès interdit (look-ahead).");
+            : throw new ArgumentOutOfRangeException(nameof(index), "Future bar: access forbidden (look-ahead).");
 
-    /// <summary>Dernière barre visible (la barre courante).</summary>
+    /// <summary>Last visible bar (the current bar).</summary>
     public Bar Last => this[Count - 1];
 
     public IEnumerator<Bar> GetEnumerator()

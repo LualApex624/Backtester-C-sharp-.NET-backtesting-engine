@@ -3,15 +3,15 @@ using Backtester.Web.Domain;
 namespace Backtester.Web.Indicators;
 
 /// <summary>
-/// Indicateurs techniques. Chaque méthode renvoie un tableau de même longueur que l'entrée ;
-/// la valeur à l'index i n'utilise que les valeurs d'index ≤ i (pas de look-ahead).
-/// Tant que l'indicateur n'a pas assez de données (période de chauffe), la valeur est <see cref="double.NaN"/>.
-/// Les calculs sont en <c>double</c> (décision D6). Les entrées ne doivent pas contenir de NaN
-/// (sauf pour <see cref="Ema"/>, qui ignore les NaN de tête).
+/// Technical indicators. Each method returns an array of the same length as its input;
+/// the value at index i only uses values at indexes ≤ i (no look-ahead).
+/// While the indicator does not have enough data yet (warm-up period), the value is <see cref="double.NaN"/>.
+/// Calculations use <c>double</c> (decision D6). Inputs must not contain NaN
+/// (except for <see cref="Ema"/>, which skips leading NaNs).
 /// </summary>
 public static class TechnicalIndicators
 {
-    // ---------- Extraction depuis les barres ----------
+    // ---------- Extraction from bars ----------
 
     public static double[] Closes(IEnumerable<Bar> bars) => bars.Select(b => (double)b.Close).ToArray();
 
@@ -19,9 +19,9 @@ public static class TechnicalIndicators
 
     public static double[] Lows(IEnumerable<Bar> bars) => bars.Select(b => (double)b.Low).ToArray();
 
-    // ---------- Moyennes mobiles ----------
+    // ---------- Moving averages ----------
 
-    /// <summary>Moyenne mobile simple sur <paramref name="period"/> valeurs.</summary>
+    /// <summary>Simple moving average over <paramref name="period"/> values.</summary>
     public static double[] Sma(IReadOnlyList<double> values, int period)
     {
         ValidatePeriod(period);
@@ -45,8 +45,8 @@ public static class TechnicalIndicators
     }
 
     /// <summary>
-    /// Moyenne mobile exponentielle (alpha = 2 / (période + 1)), initialisée par la SMA des
-    /// <paramref name="period"/> premières valeurs valides.
+    /// Exponential moving average (alpha = 2 / (period + 1)), seeded with the SMA of the first
+    /// <paramref name="period"/> valid values.
     /// </summary>
     public static double[] Ema(IReadOnlyList<double> values, int period)
     {
@@ -77,9 +77,9 @@ public static class TechnicalIndicators
         return result;
     }
 
-    // ---------- Oscillateurs ----------
+    // ---------- Oscillators ----------
 
-    /// <summary>RSI de Wilder (0 à 100). Premier point à l'index <paramref name="period"/>.</summary>
+    /// <summary>Wilder's RSI (0 to 100). First value at index <paramref name="period"/>.</summary>
     public static double[] Rsi(IReadOnlyList<double> values, int period)
     {
         ValidatePeriod(period);
@@ -122,8 +122,8 @@ public static class TechnicalIndicators
     }
 
     /// <summary>
-    /// MACD standard : EMA rapide − EMA lente (12 et 26 par défaut), ligne de signal = EMA(9) du MACD,
-    /// histogramme = MACD − signal. (Attention : le PDF du sujet inverse la soustraction.)
+    /// Standard MACD: fast EMA − slow EMA (12 and 26 by default), signal line = EMA(9) of the MACD,
+    /// histogram = MACD − signal. (Note: the assignment PDF reverses the subtraction.)
     /// </summary>
     public static MacdResult Macd(
         IReadOnlyList<double> values, int fastPeriod = 12, int slowPeriod = 26, int signalPeriod = 9)
@@ -133,7 +133,7 @@ public static class TechnicalIndicators
         ValidatePeriod(signalPeriod, nameof(signalPeriod));
         if (fastPeriod >= slowPeriod)
         {
-            throw new ArgumentException("La période rapide doit être inférieure à la période lente.");
+            throw new ArgumentException("The fast period must be smaller than the slow period.");
         }
 
         var fast = Ema(values, fastPeriod);
@@ -162,9 +162,9 @@ public static class TechnicalIndicators
         return new MacdResult(line, signal, histogram);
     }
 
-    // ---------- Volatilité et écarts ----------
+    // ---------- Volatility and deviations ----------
 
-    /// <summary>Écart-type glissant (population, diviseur n) sur <paramref name="period"/> valeurs.</summary>
+    /// <summary>Rolling standard deviation (population, divisor n) over <paramref name="period"/> values.</summary>
     public static double[] RollingStd(IReadOnlyList<double> values, int period)
     {
         ValidatePeriod(period);
@@ -191,7 +191,7 @@ public static class TechnicalIndicators
         return result;
     }
 
-    /// <summary>Bandes de Bollinger : SMA ± <paramref name="numStdDev"/> écarts-types (population).</summary>
+    /// <summary>Bollinger Bands: SMA ± <paramref name="numStdDev"/> standard deviations (population).</summary>
     public static BollingerBands Bollinger(IReadOnlyList<double> values, int period, double numStdDev = 2.0)
     {
         var middle = Sma(values, period);
@@ -211,8 +211,8 @@ public static class TechnicalIndicators
     }
 
     /// <summary>
-    /// Z-score glissant : (valeur − moyenne) / écart-type sur la fenêtre qui se termine à l'index i.
-    /// Vaut 0 si la fenêtre est plate (écart-type nul).
+    /// Rolling z-score: (value − mean) / standard deviation over the window ending at index i.
+    /// Equals 0 if the window is flat (zero standard deviation).
     /// </summary>
     public static double[] RollingZScore(IReadOnlyList<double> values, int period)
     {
@@ -230,11 +230,11 @@ public static class TechnicalIndicators
         return result;
     }
 
-    // ---------- Breakout (canal de Donchian) ----------
+    // ---------- Breakout (Donchian channel) ----------
 
     /// <summary>
-    /// Plus haut des <paramref name="period"/> valeurs PRÉCÉDENTES (la valeur courante est exclue),
-    /// pour pouvoir tester « la clôture d'aujourd'hui dépasse le plus haut passé ».
+    /// Highest of the <paramref name="period"/> PREVIOUS values (the current value is excluded),
+    /// so that "today's close exceeds the past high" can be tested.
     /// </summary>
     public static double[] HighestPrevious(IReadOnlyList<double> values, int period)
     {
@@ -257,7 +257,7 @@ public static class TechnicalIndicators
         return result;
     }
 
-    /// <summary>Plus bas des <paramref name="period"/> valeurs PRÉCÉDENTES (la valeur courante est exclue).</summary>
+    /// <summary>Lowest of the <paramref name="period"/> PREVIOUS values (the current value is excluded).</summary>
     public static double[] LowestPrevious(IReadOnlyList<double> values, int period)
     {
         ValidatePeriod(period);
@@ -281,12 +281,12 @@ public static class TechnicalIndicators
 
     // ---------- Ratio trading ----------
 
-    /// <summary>Logarithme du ratio a/b, terme à terme (prix strictement positifs, séries alignées).</summary>
+    /// <summary>Logarithm of the ratio a/b, element by element (strictly positive prices, aligned series).</summary>
     public static double[] LogRatio(IReadOnlyList<double> a, IReadOnlyList<double> b)
     {
         if (a.Count != b.Count)
         {
-            throw new ArgumentException("Les deux séries doivent avoir la même longueur.");
+            throw new ArgumentException("Both series must have the same length.");
         }
 
         var result = new double[a.Count];
@@ -298,7 +298,7 @@ public static class TechnicalIndicators
         return result;
     }
 
-    // ---------- Utilitaires internes ----------
+    // ---------- Internal helpers ----------
 
     private static double RsiValue(double avgGain, double avgLoss)
     {
@@ -315,7 +315,7 @@ public static class TechnicalIndicators
     {
         if (period < 1)
         {
-            throw new ArgumentOutOfRangeException(paramName, "La période doit être supérieure ou égale à 1.");
+            throw new ArgumentOutOfRangeException(paramName, "The period must be greater than or equal to 1.");
         }
     }
 

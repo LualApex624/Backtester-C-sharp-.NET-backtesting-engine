@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Components.Rendering;
 namespace Backtester.Web.Components.Charts;
 
 /// <summary>
-/// Étiquette de texte SVG. Écrite en C# parce que Razor réserve la balise « text » et refuse ses attributs.
+/// SVG text label. Written in C# because Razor reserves the "text" tag and rejects its attributes.
 /// </summary>
 public sealed class SvgLabel : ComponentBase
 {
@@ -17,7 +17,7 @@ public sealed class SvgLabel : ComponentBase
     [Parameter]
     public string Anchor { get; set; } = "start";
 
-    /// <summary>Vrai : le texte est centré verticalement sur Y.</summary>
+    /// <summary>True: the text is vertically centered on Y.</summary>
     [Parameter]
     public bool Middle { get; set; }
 

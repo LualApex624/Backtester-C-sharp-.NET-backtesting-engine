@@ -5,7 +5,7 @@ using Backtester.Web.Strategies;
 
 namespace Backtester.Tests.Strategies;
 
-// Valeurs attendues calculées à la main, puis recoupées par une simulation indépendante.
+// Expected values were computed by hand, then cross-checked with an independent simulation.
 public class StrategyBehaviorTests
 {
     [Fact]
@@ -31,7 +31,7 @@ public class StrategyBehaviorTests
     [Fact]
     public void Rsi_buys_when_oversold_holds_between_thresholds_and_sells_when_overbought()
     {
-        // RSI(2) : -, -, 0, 50, 75, 87,5
+        // RSI(2): -, -, 0, 50, 75, 87.5
         var bars = StrategyTestData.BarsFromCloses(10, 9, 8, 9, 10, 11);
         var strategy = new RsiMeanReversionStrategy { Period = 2, Oversold = 30, Overbought = 70 };
 
@@ -61,8 +61,8 @@ public class StrategyBehaviorTests
     [Fact]
     public void Macd_enters_after_the_trough_and_exits_after_the_peak()
     {
-        // Cosinus de période 120 : creux en 0, 120, 240 ; sommets en 60, 180.
-        // La simulation indépendante donne : entrée en 112, sortie en 172, nouvelle entrée en 232.
+        // Cosine with period 120: troughs at 0, 120, 240; peaks at 60, 180.
+        // The independent simulation gives: entry at 112, exit at 172, new entry at 232.
         var closes = Enumerable.Range(0, 240)
             .Select(i => 100 - 20 * Math.Cos(2 * Math.PI * i / 120))
             .ToArray();
@@ -89,7 +89,7 @@ public class StrategyBehaviorTests
     [Fact]
     public void Ratio_trading_states_follow_the_zscore_of_the_log_ratio()
     {
-        // log(A/B) = 0, 0, 0, 0,3, 0,3, 0,3, 0, 0  =>  z = -, -, 0, 1,41, 0,71, 0, -1,41, -0,71
+        // log(A/B) = 0, 0, 0, 0.3, 0.3, 0.3, 0, 0  =>  z = -, -, 0, 1.41, 0.71, 0, -1.41, -0.71
         double[] logRatio = { 0, 0, 0, 0.3, 0.3, 0.3, 0, 0 };
         var a = StrategyTestData.BarsFromCloses(logRatio.Select(x => 100 * Math.Exp(x)).ToArray());
         var b = StrategyTestData.BarsFromCloses(Enumerable.Repeat(100.0, 8).ToArray());
@@ -118,7 +118,7 @@ public class StrategyBehaviorTests
                 ["BBB"] = new BarHistory(b, 8)
             });
 
-        var weights = strategy.OnBar(context);   // dernier état : +1 (long A, short B)
+        var weights = strategy.OnBar(context);   // last state: +1 (long A, short B)
 
         Assert.Equal(0.5m, weights.Get("AAA"));
         Assert.Equal(-0.5m, weights.Get("BBB"));
@@ -134,6 +134,6 @@ public class StrategyBehaviorTests
         var result = new BacktestEngine().Run(
             new BuyAndHoldStrategy(), market, new BacktestSettings { FeeBps = 0m, SlippageBps = 0m });
 
-        Assert.Equal(10_000m / 106m * 120m, result.FinalEquity, 6);   // acheté à 106 (ouverture du 2e jour)
+        Assert.Equal(10_000m / 106m * 120m, result.FinalEquity, 6);   // bought at 106 (open of day 2)
     }
 }

@@ -66,12 +66,12 @@ public class ProviderChainTests : IDisposable
     [Fact]
     public async Task Both_failures_are_reported_together()
     {
-        var chain = new FallbackMarketDataProvider(new FailingProvider("erreur API"), new FailingProvider("erreur CSV"));
+        var chain = new FallbackMarketDataProvider(new FailingProvider("API error"), new FailingProvider("CSV error"));
 
         var ex = await Assert.ThrowsAsync<MarketDataException>(() => chain.GetSeriesAsync("AAPL", Timeframe.Daily));
 
-        Assert.Contains("erreur API", ex.Message);
-        Assert.Contains("erreur CSV", ex.Message);
+        Assert.Contains("API error", ex.Message);
+        Assert.Contains("CSV error", ex.Message);
     }
 
     [Fact]

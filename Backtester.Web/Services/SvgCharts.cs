@@ -5,7 +5,7 @@ using Backtester.Web.Components.Charts;
 
 namespace Backtester.Web.Services;
 
-/// <summary>Graphiques en lignes sous forme de texte SVG, pour le rapport HTML autonome.</summary>
+/// <summary>Line charts as SVG text, for the standalone HTML report.</summary>
 public static class SvgCharts
 {
     private const int W = 900;
@@ -15,7 +15,7 @@ public static class SvgCharts
     private const int Top = 20;
     private const int Bottom = 40;
 
-    private static readonly CultureInfo Fr = CultureInfo.GetCultureInfo("fr-FR");
+    private static readonly CultureInfo En = CultureInfo.GetCultureInfo("en-US");
 
     public static string Line(string title, IReadOnlyList<DateOnly> dates, IReadOnlyList<ChartSeries> series, bool percent = false)
     {
@@ -23,7 +23,7 @@ public static class SvgCharts
         var values = series.SelectMany(s => s.Values).Where(double.IsFinite).ToList();
         if (n < 2 || values.Count == 0)
         {
-            return "<p>Pas assez de données pour tracer ce graphique.</p>";
+            return "<p>Not enough data to draw this chart.</p>";
         }
 
         var min = values.Min();
@@ -50,7 +50,7 @@ public static class SvgCharts
         for (var k = 0; k <= 4; k++)
         {
             var v = min + (max - min) * k / 4;
-            var label = percent ? v.ToString("P0", Fr) : v.ToString("N0", Fr);
+            var label = percent ? v.ToString("P0", En) : v.ToString("N0", En);
             sb.Append("<line x1=\"").Append(Left).Append("\" x2=\"").Append(W - Right).Append("\" y1=\"").Append(F(Y(v)))
               .Append("\" y2=\"").Append(F(Y(v))).Append("\" stroke=\"#e5e7eb\" />");
             sb.Append("<text x=\"").Append(Left - 6).Append("\" y=\"").Append(F(Y(v)))

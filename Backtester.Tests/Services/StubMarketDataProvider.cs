@@ -17,7 +17,7 @@ internal sealed class StubMarketDataProvider : IMarketDataProvider
     {
         if (!_bars.TryGetValue(symbol.ToUpperInvariant(), out var bars))
         {
-            return Task.FromException<PriceSeries>(new MarketDataException($"Symbole inconnu : {symbol}"));
+            return Task.FromException<PriceSeries>(new MarketDataException($"Unknown symbol: {symbol}"));
         }
 
         return Task.FromResult(new PriceSeries(symbol, timeframe, bars));

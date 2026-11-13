@@ -6,7 +6,7 @@ using Backtester.Web.Strategies;
 
 namespace Backtester.Web.Services;
 
-/// <summary>Enchaîne : données → alignement → stratégie → moteur → métriques, plus le benchmark Buy &amp; Hold.</summary>
+/// <summary>Chains: data → alignment → strategy → engine → metrics, plus the Buy &amp; Hold benchmark.</summary>
 public sealed class BacktestService
 {
     private readonly IMarketDataProvider _provider;
@@ -27,14 +27,14 @@ public sealed class BacktestService
             .ToList();
         if (symbols.Count < descriptor.AssetCount)
         {
-            throw new ArgumentException($"« {descriptor.DisplayName} » nécessite {descriptor.AssetCount} actif(s) distinct(s).");
+            throw new ArgumentException($"\"{descriptor.DisplayName}\" needs {descriptor.AssetCount} distinct asset(s).");
         }
 
         symbols = symbols.Take(descriptor.AssetCount).ToList();
 
         if (request.From is { } from && request.To is { } to && from > to)
         {
-            throw new ArgumentException("La date de début doit précéder la date de fin.");
+            throw new ArgumentException("The start date must be before the end date.");
         }
 
         var series = new List<PriceSeries>();
@@ -46,7 +46,7 @@ public sealed class BacktestService
                 .ToList();
             if (bars.Count < 2)
             {
-                throw new ArgumentException($"Pas assez de données pour {symbol} sur la période choisie.");
+                throw new ArgumentException($"Not enough data for {symbol} over the chosen period.");
             }
 
             series.Add(new PriceSeries(symbol, request.Timeframe, bars));
@@ -59,7 +59,7 @@ public sealed class BacktestService
         var result = engine.Run(strategy, market, request.Settings);
         var metrics = PerformanceCalculator.Compute(result, request.Timeframe);
 
-        // Benchmark : acheter et conserver le premier actif, sur exactement les mêmes dates que la stratégie.
+        // Benchmark: buy and hold the first asset over exactly the same dates as the strategy.
         var benchSymbol = symbols[0];
         var benchBars = Enumerable.Range(0, market.Count).Select(i => market.BarAt(benchSymbol, i));
         var benchMarket = new MarketData(new[] { new PriceSeries(benchSymbol, request.Timeframe, benchBars) });

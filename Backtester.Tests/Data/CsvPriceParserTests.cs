@@ -53,7 +53,7 @@ public class CsvPriceParserTests
             "2026-01-06,10,12,9,11\n" +
             "2026-01-07,abc,12,9,11\n"));
 
-        Assert.Contains("Ligne 3", ex.Message);
+        Assert.Contains("Line 3", ex.Message);
     }
 
     [Fact]

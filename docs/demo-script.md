@@ -1,19 +1,19 @@
-# Script de la vidéo de démonstration (5 minutes)
+# Demo video script (5 minutes)
 
-À répéter une fois avant d'enregistrer. Préparer : application lancée, clé API configurée, une première requête déjà faite (données en cache), navigateur en plein écran.
+Rehearse once before recording. Prepare: application running, API key configured, one request already made (data cached), browser in full screen.
 
-| Temps | À l'écran | À dire |
+| Time | On screen | What to say |
 |---|---|---|
-| 0:00 – 0:30 | Page d'accueil de l'application | Présenter le projet : moteur de backtest en C#/.NET, interface Blazor, données Twelve Data. Annoncer le plan : démo, résultats, architecture. |
-| 0:30 – 1:30 | Choisir *Croisement de moyennes mobiles*, actif AAPL, journalier. Montrer les réglages (50/200). Lancer. | Les réglages viennent de la stratégie elle-même (formulaire généré automatiquement). Signal à la clôture, exécution à l'ouverture suivante, frais et slippage. |
-| 1:30 – 2:30 | Courbe de capital, drawdown, tableau d'indicateurs | Comparer à Buy & Hold. Expliquer rendement annualisé, volatilité, Sharpe, drawdown maximal. Dire honnêtement si la stratégie bat ou non la référence. |
-| 2:30 – 3:15 | Liste des ordres | Montrer achats/ventes, frais, gain réalisé. |
-| 3:15 – 4:00 | Passer à *Ratio trading* (KO / PEP) ou *RSI*, relancer | Montrer qu'ajouter une stratégie ne demande qu'une classe (ouvrir `docs/custom-strategy.md` ou le code d'une stratégie quelques secondes). |
-| 4:00 – 4:30 | Passer en hebdomadaire, changer la période, télécharger le rapport et l'ouvrir | Rapport HTML autonome, imprimable en PDF : configuration, indicateurs, graphiques, hypothèses et limites. |
-| 4:30 – 5:00 | Terminal : `dotnet test` (tous les tests passent), puis schéma des dossiers du README | Architecture en couches ; tests ; garantie d'absence de regard vers le futur ; limites (dividendes, surajustement). Conclusion. |
+| 0:00 – 0:30 | Application home page | Introduce the project: a backtesting engine in C#/.NET, a Blazor interface, Twelve Data as the data source. State the plan: demo, results, architecture. |
+| 0:30 – 1:30 | Choose *Moving average crossover*, asset AAPL, daily. Show the parameters (50/200). Run. | The parameters come from the strategy itself (form generated automatically). Signal at the close, execution at the next open, fees and slippage. |
+| 1:30 – 2:30 | Equity curve, drawdown, metrics table | Compare with Buy & Hold. Explain annualized return, volatility, Sharpe, maximum drawdown. Say honestly whether the strategy beats the benchmark. |
+| 2:30 – 3:15 | Orders list | Show buys/sells, fees, realized gain. |
+| 3:15 – 4:00 | Switch to *Ratio trading* (KO / PEP) or *RSI*, run again | Show that adding a strategy only takes one class (open `docs/custom-strategy.md` or a strategy's code for a few seconds). |
+| 4:00 – 4:30 | Switch to weekly, change the period, download the report and open it | Standalone HTML report, printable to PDF: configuration, metrics, charts, assumptions and limitations. |
+| 4:30 – 5:00 | Terminal: `dotnet test` (all tests pass), then the folder layout from the README | Layered architecture; tests; guarantee against look-ahead; limitations (dividends, overfitting). Conclusion. |
 
-## Conseils
+## Tips
 
-- Une phrase par écran : le jury doit comprendre sans lire.
-- Prévoir un plan B si le réseau coupe : fichiers CSV dans `market-data/csv` et cache déjà rempli.
-- Ne montre jamais la clé API à l'écran.
+- One sentence per screen: the jury should understand without reading.
+- Have a plan B if the network drops: CSV files in `market-data/csv` and a filled cache.
+- Never show the API key on screen.

@@ -1,10 +1,10 @@
 namespace Backtester.Web.Domain;
 
-/// <summary>Une barre de prix (OHLCV) pour une période (jour ou semaine).</summary>
-/// <remarks>Les prix sont en <c>decimal</c> (décision D6).</remarks>
+/// <summary>A price bar (OHLCV) for one period (day or week).</summary>
+/// <remarks>Prices are <c>decimal</c> (decision D6).</remarks>
 public sealed record Bar(DateOnly Date, decimal Open, decimal High, decimal Low, decimal Close, long Volume)
 {
-    /// <summary>Vrai si les prix sont strictement positifs et cohérents (Low ≤ Open/Close ≤ High).</summary>
+    /// <summary>True if prices are strictly positive and consistent (Low ≤ Open/Close ≤ High).</summary>
     public bool IsConsistent =>
         Low > 0m
         && Low <= High

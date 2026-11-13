@@ -11,8 +11,8 @@ public class MarketDataTests
     [Fact]
     public void Dates_are_the_intersection_of_all_series()
     {
-        var a = EngineTestData.Series("AAA", Opens, Closes);                       // jours 0 à 3
-        var b = EngineTestData.Series("BBB", Opens, Closes, startOffsetDays: 1);   // jours 1 à 4
+        var a = EngineTestData.Series("AAA", Opens, Closes);                       // days 0 to 3
+        var b = EngineTestData.Series("BBB", Opens, Closes, startOffsetDays: 1);   // days 1 to 4
 
         var market = new MarketData(new[] { a, b });
 

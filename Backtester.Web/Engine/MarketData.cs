@@ -3,8 +3,8 @@ using Backtester.Web.Domain;
 namespace Backtester.Web.Engine;
 
 /// <summary>
-/// Plusieurs séries alignées sur les dates communes à toutes (jointure interne) :
-/// à l'index i, toutes les barres ont la même date.
+/// Several series aligned on the dates common to all of them (inner join):
+/// at index i, every bar has the same date.
 /// </summary>
 public sealed class MarketData
 {
@@ -17,17 +17,17 @@ public sealed class MarketData
 
         if (list.Count == 0)
         {
-            throw new ArgumentException("Au moins une série est nécessaire.", nameof(series));
+            throw new ArgumentException("At least one series is required.", nameof(series));
         }
 
         if (list.Select(s => s.Timeframe).Distinct().Count() > 1)
         {
-            throw new ArgumentException("Toutes les séries doivent avoir la même périodicité.", nameof(series));
+            throw new ArgumentException("All series must have the same frequency.", nameof(series));
         }
 
         if (list.Select(s => s.Symbol).Distinct().Count() != list.Count)
         {
-            throw new ArgumentException("Symbole en double.", nameof(series));
+            throw new ArgumentException("Duplicate symbol.", nameof(series));
         }
 
         var common = list[0].Bars.Select(b => b.Date).ToHashSet();
@@ -39,10 +39,10 @@ public sealed class MarketData
         Dates = common.OrderBy(d => d).ToArray();
         if (Dates.Count < 2)
         {
-            throw new ArgumentException("Pas assez de dates communes (2 minimum).", nameof(series));
+            throw new ArgumentException("Not enough common dates (2 minimum).", nameof(series));
         }
 
-        // Les barres d'une PriceSeries sont déjà triées par date croissante.
+        // A PriceSeries' bars are already sorted by ascending date.
         _bars = list.ToDictionary(s => s.Symbol, s => s.Bars.Where(b => common.Contains(b.Date)).ToArray());
         Symbols = list.Select(s => s.Symbol).ToList();
         Timeframe = list[0].Timeframe;
@@ -58,7 +58,7 @@ public sealed class MarketData
 
     public Bar BarAt(string symbol, int index) => _bars[symbol][index];
 
-    /// <summary>Ce que la stratégie voit à la clôture de la barre <paramref name="index"/> : le passé, barre courante incluse.</summary>
+    /// <summary>What the strategy sees at the close of bar <paramref name="index"/>: the past, current bar included.</summary>
     public StrategyContext CreateContext(int index)
     {
         var histories = _bars.ToDictionary(kv => kv.Key, kv => new BarHistory(kv.Value, index + 1));

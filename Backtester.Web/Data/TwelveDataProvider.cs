@@ -5,8 +5,8 @@ using Backtester.Web.Domain;
 namespace Backtester.Web.Data;
 
 /// <summary>
-/// Prix journaliers ou hebdomadaires via l'API Twelve Data (offre gratuite : 800 appels/jour, 8/minute, 5000 points par requête).
-/// Les prix sont ajustés des splits ; les dividendes ne sont pas inclus (rendement « prix », à signaler dans le rapport).
+/// Daily or weekly prices from the Twelve Data API (free tier: 800 calls/day, 8/minute, 5000 points per request).
+/// Prices are split-adjusted; dividends are not included ("price" return, to be stated in the report).
 /// </summary>
 public sealed class TwelveDataProvider : IMarketDataProvider
 {
@@ -27,7 +27,7 @@ public sealed class TwelveDataProvider : IMarketDataProvider
     {
         if (string.IsNullOrWhiteSpace(_apiKey))
         {
-            throw new MarketDataException("Clé API Twelve Data manquante (voir README : user-secrets).");
+            throw new MarketDataException("Twelve Data API key is missing (see README: user-secrets).");
         }
 
         var url = $"{BaseUrl}?symbol={Uri.EscapeDataString(symbol.Trim())}" +
@@ -42,7 +42,7 @@ public sealed class TwelveDataProvider : IMarketDataProvider
         }
         catch (HttpRequestException ex)
         {
-            throw new MarketDataException("Impossible de joindre Twelve Data (connexion ?).", ex);
+            throw new MarketDataException("Cannot reach Twelve Data (network connection?).", ex);
         }
 
         return ParseTimeSeries(symbol, timeframe, json, _today());
@@ -55,7 +55,7 @@ public sealed class TwelveDataProvider : IMarketDataProvider
         _ => throw new ArgumentOutOfRangeException(nameof(timeframe))
     };
 
-    /// <summary>Transforme la réponse JSON de l'API en série de prix (public pour être testé sans réseau).</summary>
+    /// <summary>Turns the API's JSON response into a price series (public so it can be tested without network access).</summary>
     public static PriceSeries ParseTimeSeries(string symbol, Timeframe timeframe, string json, DateOnly today)
     {
         JsonDocument document;
@@ -65,7 +65,7 @@ public sealed class TwelveDataProvider : IMarketDataProvider
         }
         catch (JsonException ex)
         {
-            throw new MarketDataException("Réponse illisible de Twelve Data.", ex);
+            throw new MarketDataException("Unreadable response from Twelve Data.", ex);
         }
 
         using (document)
@@ -74,13 +74,13 @@ public sealed class TwelveDataProvider : IMarketDataProvider
 
             if (root.TryGetProperty("status", out var status) && status.GetString() == "error")
             {
-                var message = root.TryGetProperty("message", out var m) ? m.GetString() : "erreur inconnue";
-                throw new MarketDataException($"Twelve Data a refusé la requête : {message}");
+                var message = root.TryGetProperty("message", out var m) ? m.GetString() : "unknown error";
+                throw new MarketDataException($"Twelve Data rejected the request: {message}");
             }
 
             if (!root.TryGetProperty("values", out var values) || values.ValueKind != JsonValueKind.Array)
             {
-                throw new MarketDataException("Réponse de Twelve Data sans données (« values » absent).");
+                throw new MarketDataException("Twelve Data response has no data (\"values\" is missing).");
             }
 
             var bars = new List<Bar>();
@@ -101,7 +101,7 @@ public sealed class TwelveDataProvider : IMarketDataProvider
                     volume));
             }
 
-            // Une barre hebdomadaire est datée du lundi : si la semaine n'est pas terminée, elle est incomplète, on l'écarte.
+            // A weekly bar is dated on its Monday: if the week is not over, the bar is incomplete, so we drop it.
             if (timeframe == Timeframe.Weekly)
             {
                 bars.RemoveAll(b => b.Date.AddDays(7) > today);
@@ -109,7 +109,7 @@ public sealed class TwelveDataProvider : IMarketDataProvider
 
             if (bars.Count == 0)
             {
-                throw new MarketDataException($"Aucune donnée pour {symbol}.");
+                throw new MarketDataException($"No data for {symbol}.");
             }
 
             return new PriceSeries(symbol, timeframe, bars);

@@ -6,7 +6,7 @@
 
     @if (_lines.Count == 0)
     {
-        <p class="text-muted">Pas assez de données pour tracer ce graphique.</p>
+        <p class="text-muted">Not enough data to draw this chart.</p>
     }
     else
     {
@@ -47,7 +47,7 @@
     private const int Top = 20;
     private const int Bottom = 40;
 
-    private static readonly CultureInfo Fr = CultureInfo.GetCultureInfo("fr-FR");
+    private static readonly CultureInfo En = CultureInfo.GetCultureInfo("en-US");
 
     private sealed record Tick(string Y, string Label);
 
@@ -68,7 +68,7 @@
     [Parameter]
     public IReadOnlyList<ChartSeries> Series { get; set; } = Array.Empty<ChartSeries>();
 
-    /// <summary>Vrai : l'axe vertical est affiché en pourcentage (0,1 = 10 %).</summary>
+    /// <summary>True: the vertical axis is shown as a percentage (0.1 = 10%).</summary>
     [Parameter]
     public bool Percent { get; set; }
 
@@ -109,7 +109,7 @@
         for (var k = 0; k <= 4; k++)
         {
             var v = min + (max - min) * k / 4;
-            var label = Percent ? v.ToString("P0", Fr) : v.ToString("N0", Fr);
+            var label = Percent ? v.ToString("P0", En) : v.ToString("N0", En);
             _ticks.Add(new Tick(F(Y(v)), label));
         }
 

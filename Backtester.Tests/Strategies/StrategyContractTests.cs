@@ -22,7 +22,7 @@ public class StrategyContractTests
 
             Assert.True(
                 onPrefix.SequenceEqual(onFull.Take(250)),
-                $"Look-ahead détecté : {descriptor.Id}");
+                $"Look-ahead detected: {descriptor.Id}");
         }
     }
 
@@ -36,7 +36,7 @@ public class StrategyContractTests
         var onFull = strategy.ComputeStates(a, b);
         var onPrefix = strategy.ComputeStates(a.Take(250).ToList(), b.Take(250).ToList());
 
-        Assert.True(onPrefix.SequenceEqual(onFull.Take(250)), "Look-ahead détecté : ratio-trading");
+        Assert.True(onPrefix.SequenceEqual(onFull.Take(250)), "Look-ahead detected: ratio-trading");
     }
 
     [Fact]

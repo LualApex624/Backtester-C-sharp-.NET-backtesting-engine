@@ -4,14 +4,14 @@ using Backtester.Web.Engine;
 namespace Backtester.Web.Metrics;
 
 /// <summary>
-/// Calcule les métriques à partir du résultat du moteur (décision D13). Calculs en <c>double</c> (D6).
+/// Computes metrics from the engine result (decision D13). Calculations use <c>double</c> (D6).
 /// <list type="bullet">
-/// <item>Rendement d'une période : E(t) / E(t-1) - 1.</item>
-/// <item>Annualisation : 252 périodes par an en journalier, 52 en hebdomadaire.</item>
-/// <item>Volatilité : écart-type d'échantillon des rendements × √périodes par an.</item>
-/// <item>Sharpe : (rendement moyen - taux sans risque par période) / écart-type × √périodes par an ; 0 si l'écart-type est nul.</item>
-/// <item>CAGR : (valeur finale / capital initial)^(1 / années) - 1, années = jours calendaires / 365,25.</item>
-/// <item>Trade fermé : exécution dont le gain réalisé est non nul ; trade gagnant : gain réalisé &gt; 0.</item>
+/// <item>Period return: E(t) / E(t-1) - 1.</item>
+/// <item>Annualization: 252 periods per year for daily data, 52 for weekly.</item>
+/// <item>Volatility: sample standard deviation of returns × √periods per year.</item>
+/// <item>Sharpe: (mean return - risk-free rate per period) / standard deviation × √periods per year; 0 if the standard deviation is zero.</item>
+/// <item>CAGR: (final value / initial capital)^(1 / years) - 1, years = calendar days / 365.25.</item>
+/// <item>Closed trade: a fill whose realized gain is non-zero; winning trade: realized gain &gt; 0.</item>
 /// </list>
 /// </summary>
 public static class PerformanceCalculator
@@ -23,13 +23,13 @@ public static class PerformanceCalculator
         _ => throw new ArgumentOutOfRangeException(nameof(timeframe))
     };
 
-    /// <param name="riskFreeRate">Taux sans risque annuel (0,02 = 2 %).</param>
+    /// <param name="riskFreeRate">Annual risk-free rate (0.02 = 2%).</param>
     public static PerformanceMetrics Compute(BacktestResult result, Timeframe timeframe, double riskFreeRate = 0.0)
     {
         ArgumentNullException.ThrowIfNull(result);
         if (result.Equity.Count < 2)
         {
-            throw new ArgumentException("Au moins deux points d'équité sont nécessaires.", nameof(result));
+            throw new ArgumentException("At least two equity points are required.", nameof(result));
         }
 
         var periodsPerYear = PeriodsPerYear(timeframe);
