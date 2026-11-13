@@ -4,7 +4,7 @@ using Backtester.Web.Metrics;
 
 namespace Backtester.Web.Services;
 
-/// <summary>Ce que l'utilisateur demande : stratégie, actifs, période, paramètres, coûts.</summary>
+/// <summary>What the user asks for: strategy, assets, period, parameters, costs.</summary>
 public sealed record BacktestRequest(
     string StrategyId,
     IReadOnlyList<string> Symbols,
@@ -14,7 +14,7 @@ public sealed record BacktestRequest(
     IReadOnlyDictionary<string, object>? Parameters,
     BacktestSettings Settings);
 
-/// <summary>Résultat complet d'un lancement : la stratégie et son benchmark Buy &amp; Hold sur les mêmes dates.</summary>
+/// <summary>Complete result of a run: the strategy and its Buy &amp; Hold benchmark over the same dates.</summary>
 public sealed record BacktestRun(
     BacktestRequest Request,
     IReadOnlyList<string> Symbols,

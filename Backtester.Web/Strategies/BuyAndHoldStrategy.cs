@@ -2,8 +2,8 @@ using Backtester.Web.Domain;
 
 namespace Backtester.Web.Strategies;
 
-[StrategyInfo("buy-and-hold", "Buy & Hold (référence)", Order = 7,
-    Description = "Achète au premier jour et conserve : sert de benchmark pour juger les autres stratégies.")]
+[StrategyInfo("buy-and-hold", "Buy & Hold (benchmark)", Order = 7,
+    Description = "Buys on the first day and holds: serves as a benchmark to judge the other strategies.")]
 public sealed class BuyAndHoldStrategy : SingleAssetStrategy
 {
     public override string Name => "Buy & Hold";

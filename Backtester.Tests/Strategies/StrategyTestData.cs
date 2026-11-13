@@ -4,7 +4,7 @@ namespace Backtester.Tests.Strategies;
 
 internal static class StrategyTestData
 {
-    /// <summary>Barres journalières consécutives : ouverture = clôture, haut = clôture + 1, bas = clôture - 1.</summary>
+    /// <summary>Consecutive daily bars: open = close, high = close + 1, low = close - 1.</summary>
     public static List<Bar> BarsFromCloses(params double[] closes)
     {
         var start = new DateOnly(2026, 1, 5);
@@ -15,7 +15,7 @@ internal static class StrategyTestData
         }).ToList();
     }
 
-    /// <summary>Série régulière : sinusoïde autour d'une tendance légèrement haussière.</summary>
+    /// <summary>Smooth series: a sine wave around a slightly rising trend.</summary>
     public static List<Bar> SineBars(int count, double phase = 0)
     {
         var closes = Enumerable.Range(0, count)

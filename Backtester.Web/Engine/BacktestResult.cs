@@ -1,15 +1,15 @@
 namespace Backtester.Web.Engine;
 
-/// <summary>Valeur du portefeuille à la clôture d'une barre.</summary>
+/// <summary>Portfolio value at a bar's close.</summary>
 public sealed record EquityPoint(DateOnly Date, decimal Equity);
 
 /// <summary>
-/// Une exécution. <c>Quantity</c> est signée (achat &gt; 0, vente &lt; 0). <c>RealizedPnl</c> vaut 0 pour une
-/// exécution qui ouvre ou augmente une position ; sinon c'est le gain réalisé, frais inclus.
+/// One execution. <c>Quantity</c> is signed (buy &gt; 0, sell &lt; 0). <c>RealizedPnl</c> is 0 for a
+/// fill that opens or increases a position; otherwise it is the realized gain, fees included.
 /// </summary>
 public sealed record Fill(DateOnly Date, string Symbol, decimal Quantity, decimal Price, decimal Fee, decimal RealizedPnl);
 
-/// <summary>Résultat d'un backtest : courbe d'équité (une valeur par barre) et journal des exécutions.</summary>
+/// <summary>Result of a backtest: equity curve (one value per bar) and execution log.</summary>
 public sealed record BacktestResult(
     string StrategyName,
     BacktestSettings Settings,

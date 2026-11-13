@@ -3,8 +3,8 @@ using Backtester.Web.Domain;
 namespace Backtester.Web.Data;
 
 /// <summary>
-/// Source de secours : un dossier de fichiers CSV. On cherche « AAPL_daily.csv » (ou « AAPL_weekly.csv ») ;
-/// pour le journalier, « AAPL.csv » est aussi accepté.
+/// Fallback source: a folder of CSV files. We look for "AAPL_daily.csv" (or "AAPL_weekly.csv");
+/// for daily data, "AAPL.csv" is also accepted.
 /// </summary>
 public sealed class CsvMarketDataProvider : IMarketDataProvider
 {
@@ -27,7 +27,7 @@ public sealed class CsvMarketDataProvider : IMarketDataProvider
             }
 
             var path = candidates.FirstOrDefault(File.Exists)
-                ?? throw new MarketDataException($"Fichier CSV introuvable : {candidates[0]}");
+                ?? throw new MarketDataException($"CSV file not found: {candidates[0]}");
 
             return Task.FromResult(CsvPriceParser.ParseFile(symbol, timeframe, path));
         }

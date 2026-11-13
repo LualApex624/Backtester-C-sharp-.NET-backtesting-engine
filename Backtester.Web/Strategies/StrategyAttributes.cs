@@ -1,8 +1,8 @@
 namespace Backtester.Web.Strategies;
 
 /// <summary>
-/// Déclare un paramètre de stratégie réglable. L'interface génère son formulaire par réflexion à partir de ces attributs ;
-/// la valeur par défaut est celle de la propriété. <see cref="Min"/> et <see cref="Max"/> ne s'appliquent qu'aux nombres.
+/// Declares an adjustable strategy parameter. The UI builds its form by reflection from these attributes;
+/// the default value is the property's own value. <see cref="Min"/> and <see cref="Max"/> only apply to numbers.
 /// </summary>
 [AttributeUsage(AttributeTargets.Property)]
 public sealed class ParamAttribute : Attribute
@@ -21,7 +21,7 @@ public sealed class ParamAttribute : Attribute
     public string Description { get; set; } = "";
 }
 
-/// <summary>Rend une stratégie découvrable par le catalogue (identifiant, nom affiché, nombre d'actifs nécessaires).</summary>
+/// <summary>Makes a strategy discoverable by the catalog (identifier, display name, number of assets needed).</summary>
 [AttributeUsage(AttributeTargets.Class)]
 public sealed class StrategyInfoAttribute : Attribute
 {
@@ -37,9 +37,9 @@ public sealed class StrategyInfoAttribute : Attribute
 
     public string Description { get; set; } = "";
 
-    /// <summary>Nombre d'actifs nécessaires (1 pour la plupart, 2 pour le ratio trading).</summary>
+    /// <summary>Number of assets needed (1 for most strategies, 2 for ratio trading).</summary>
     public int AssetCount { get; set; } = 1;
 
-    /// <summary>Ordre d'affichage dans l'interface.</summary>
+    /// <summary>Display order in the UI.</summary>
     public int Order { get; set; } = 100;
 }

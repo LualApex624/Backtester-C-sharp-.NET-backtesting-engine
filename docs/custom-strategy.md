@@ -1,15 +1,15 @@
-# Créer sa propre stratégie
+# Writing your own strategy
 
-Une stratégie est une classe C# placée dans `Backtester.Web/Strategies/`. Elle apparaît automatiquement dans l'application
-(catalogue par réflexion) avec un formulaire généré à partir de ses paramètres.
+A strategy is a C# class placed in `Backtester.Web/Strategies/`. It appears automatically in the application
+(reflection-based catalog) with a form generated from its parameters.
 
-## Principe
+## Principle
 
-À chaque clôture, l'application appelle `ComputeWeights` avec l'historique visible. Tu renvoies, **pour chaque barre**, le poids
-cible du portefeuille sur l'actif : `1` = 100 % investi, `0` = à plat, `-1` = 100 % vendu à découvert. Le poids de la barre `i`
-ne doit utiliser que les barres `0…i` : ne regarde jamais en avant. Les ordres sont exécutés à l'ouverture de la barre suivante.
+At each close, the application calls `ComputeWeights` with the visible history. You return, **for every bar**, the target
+portfolio weight on the asset: `1` = 100% invested, `0` = flat, `-1` = 100% short. The weight of bar `i`
+must only use bars `0…i`: never look ahead. Orders are executed at the open of the next bar.
 
-## Gabarit
+## Template
 
 ```csharp
 using Backtester.Web.Domain;
@@ -17,14 +17,14 @@ using Backtester.Web.Indicators;
 
 namespace Backtester.Web.Strategies;
 
-[StrategyInfo("ma-strategie", "Ma stratégie", Order = 100,
-    Description = "Long quand la clôture est au-dessus de sa moyenne mobile.")]
-public sealed class MaStrategie : SingleAssetStrategy
+[StrategyInfo("my-strategy", "My strategy", Order = 100,
+    Description = "Long when the close is above its moving average.")]
+public sealed class MyStrategy : SingleAssetStrategy
 {
-    [Param("Période de la moyenne", Min = 2, Max = 200)]
+    [Param("Moving average period", Min = 2, Max = 200)]
     public int Period { get; set; } = 20;
 
-    public override string Name => $"Ma stratégie ({Period})";
+    public override string Name => $"My strategy ({Period})";
 
     public override int WarmupBars => Period;
 
@@ -44,12 +44,12 @@ public sealed class MaStrategie : SingleAssetStrategy
 }
 ```
 
-## Indicateurs disponibles
+## Available indicators
 
-`TechnicalIndicators` : `Sma`, `Ema`, `Rsi`, `Macd`, `Bollinger`, `RollingStd`, `RollingZScore`, `HighestPrevious`,
-`LowestPrevious`, `LogRatio`. Les valeurs de la période de chauffe valent `NaN`.
+`TechnicalIndicators`: `Sma`, `Ema`, `Rsi`, `Macd`, `Bollinger`, `RollingStd`, `RollingZScore`, `HighestPrevious`,
+`LowestPrevious`, `LogRatio`. Values during the warm-up period are `NaN`.
 
-## Stratégies à deux actifs
+## Two-asset strategies
 
-Implémenter `IStrategy` et `ISymbolBound` directement, comme `RatioTradingStrategy` (voir ce fichier) : `OnBar` renvoie un poids par actif.
-La somme des valeurs absolues des poids ne doit pas dépasser 100 % (pas de levier).
+Implement `IStrategy` and `ISymbolBound` directly, as `RatioTradingStrategy` does (see that file): `OnBar` returns one weight per asset.
+The sum of the absolute values of the weights must not exceed 100% (no leverage).

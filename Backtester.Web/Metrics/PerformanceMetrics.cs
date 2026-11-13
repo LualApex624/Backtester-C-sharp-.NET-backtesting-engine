@@ -1,8 +1,8 @@
 namespace Backtester.Web.Metrics;
 
 /// <summary>
-/// Indicateurs de performance d'un backtest. Les rendements sont des fractions (0,10 = +10 %).
-/// <c>MaxDrawdown</c> est négatif ou nul (-0,25 = baisse maximale de 25 % depuis un sommet).
+/// Performance indicators of a backtest. Returns are fractions (0.10 = +10%).
+/// <c>MaxDrawdown</c> is negative or zero (-0.25 = a maximum drop of 25% from a peak).
 /// </summary>
 public sealed record PerformanceMetrics(
     decimal InitialCapital,

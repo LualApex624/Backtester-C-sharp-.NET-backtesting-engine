@@ -3,17 +3,17 @@ using Backtester.Web.Indicators;
 
 namespace Backtester.Web.Strategies;
 
-[StrategyInfo("sma-crossover", "Croisement de moyennes mobiles", Order = 1,
-    Description = "Achat au croisement haussier de la moyenne courte au-dessus de la longue (golden cross), sortie au croisement baissier (death cross).")]
+[StrategyInfo("sma-crossover", "Moving average crossover", Order = 1,
+    Description = "Buy when the short average crosses above the long one (golden cross); exit on the opposite cross (death cross).")]
 public sealed class SmaCrossoverStrategy : SingleAssetStrategy
 {
-    [Param("Période courte", Min = 2, Max = 200)]
+    [Param("Short period", Min = 2, Max = 200)]
     public int ShortPeriod { get; set; } = 50;
 
-    [Param("Période longue", Min = 3, Max = 400)]
+    [Param("Long period", Min = 3, Max = 400)]
     public int LongPeriod { get; set; } = 200;
 
-    public override string Name => $"Croisement SMA {ShortPeriod}/{LongPeriod}";
+    public override string Name => $"SMA Crossover {ShortPeriod}/{LongPeriod}";
 
     public override int WarmupBars => LongPeriod + 1;
 
@@ -21,7 +21,7 @@ public sealed class SmaCrossoverStrategy : SingleAssetStrategy
     {
         if (ShortPeriod >= LongPeriod)
         {
-            throw new InvalidOperationException("La période courte doit être inférieure à la période longue.");
+            throw new InvalidOperationException("The short period must be smaller than the long period.");
         }
 
         var closes = TechnicalIndicators.Closes(bars);

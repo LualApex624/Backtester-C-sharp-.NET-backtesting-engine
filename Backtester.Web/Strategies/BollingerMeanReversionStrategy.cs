@@ -3,17 +3,17 @@ using Backtester.Web.Indicators;
 
 namespace Backtester.Web.Strategies;
 
-[StrategyInfo("bollinger-reversion", "Retour à la moyenne (Bollinger)", Order = 3,
-    Description = "Achat quand la clôture passe sous la bande basse. Sortie au retour à la moyenne (ou, en option, au-dessus de la bande haute comme dans le guide du sujet).")]
+[StrategyInfo("bollinger-reversion", "Mean reversion (Bollinger)", Order = 3,
+    Description = "Buy when the close falls below the lower band. Exit when price returns to the mean (or, optionally, above the upper band as in the assignment guide).")]
 public sealed class BollingerMeanReversionStrategy : SingleAssetStrategy
 {
-    [Param("Période de la moyenne", Min = 2, Max = 200)]
+    [Param("Moving average period", Min = 2, Max = 200)]
     public int Period { get; set; } = 20;
 
-    [Param("Nombre d'écarts-types", Min = 0.5, Max = 5)]
+    [Param("Number of standard deviations", Min = 0.5, Max = 5)]
     public double NumStdDev { get; set; } = 2.0;
 
-    [Param("Sortie à la moyenne (sinon à la bande haute)")]
+    [Param("Exit at the mean (otherwise at the upper band)")]
     public bool ExitAtMiddle { get; set; } = true;
 
     public override string Name => $"Bollinger {Period} ({NumStdDev}σ)";

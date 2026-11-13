@@ -1,6 +1,6 @@
 namespace Backtester.Web.Domain;
 
-/// <summary>Périodicité des barres de prix.</summary>
+/// <summary>Frequency of price bars.</summary>
 public enum Timeframe
 {
     Daily,

@@ -1,81 +1,85 @@
-# Décisions techniques
+# Technical decisions
 
-Dernière mise à jour : 2026-11-13. Chaque décision a été validée avant implémentation.
+Last updated: 2026-11-13. Each decision was validated before implementation.
 
-## Cadre
-- Sujet : application de backtesting en C# / .NET avec interface web, données Alpha Vantage « or any other API of your choosing ».
-- Livrables : code (back + front), rapport, vidéo de démo de 5 min.
-- Principe : toujours l'option la plus simple et la moins coûteuse en temps.
+## Scope
+- Assignment: a backtesting application in C# / .NET with a web interface; market data from Alpha Vantage "or any other API of your choosing".
+- Deliverables: code (backend + frontend), report, 5-minute demo video.
 
-## Fondations
-| # | Décision | Justification |
+## Foundations
+| # | Decision | Rationale |
 |---|---|---|
-| D1 | JetBrains Rider | Outil déjà utilisé |
-| D2 | Monolithe modulaire : 2 projets (`Backtester.Web`, `Backtester.Tests`), dossiers `Domain/`, `Data/`, `Engine/`, `Indicators/`, `Strategies/`, `Web/` | Moins de setup ; `Domain` et `Engine` ne dépendent jamais de `Web` |
-| D3 | Repo privé, branche par module, Conventional Commits, CI GitHub Actions (build + tests) | Historique lisible, `main` toujours fonctionnel |
+| D1 | JetBrains Rider | Already the tool in use |
+| D2 | Modular monolith: 2 projects (`Backtester.Web`, `Backtester.Tests`), folders `Domain/`, `Indicators/`, `Strategies/`, `Engine/`, `Metrics/`, `Data/`, `Services/`, `Components/` | Less setup; `Domain` and `Engine` never depend on the web layer |
+| D3 | Private repo, one branch per module, Conventional Commits, GitHub Actions CI (build + tests) | Readable history, `main` always working |
 
-## Données
-| # | Décision | Justification |
+## Data
+| # | Decision | Rationale |
 |---|---|---|
-| D4 | Twelve Data (source principale) + import CSV | Alpha Vantage gratuit : 100 points par requête, 25 requêtes/jour. Twelve Data : 5 000 points par requête, 800 appels/jour. Test AAPL : 5 000 barres de 2006-12-28 à 2026-11-12, sans trou |
-| D5 | SQLite + EF Core | Mise à jour incrémentale, types stricts, historique des backtests au même endroit |
-| D6 | `decimal` pour prix, cash et valeur du portefeuille ; `double` pour les statistiques | Exactitude monétaire / calculs statistiques |
-| D11 | Weekly récupéré via l'API (`interval=1week`), clé de cache `(symbole, intervalle)` | Plus simple que le rééchantillonnage. Exclure la barre de la semaine en cours |
+| D4 | Twelve Data (main source) + CSV import | Alpha Vantage free tier: 100 points per request, 25 requests/day. Twelve Data: 5,000 points per request, 800 calls/day. AAPL test: 5,000 bars from 2006-12-28 to 2026-11-12, no gaps |
+| D5 | Local cache as CSV files (`market-data/cache/SYMBOL_daily.csv`), refreshed after 12 hours; a stale cache is used if the API fails. **Changed from the initial SQLite + EF Core plan** | Much simpler (no database, no extra package) and enough for "cache locally"; the files are human-readable |
+| D6 | `decimal` for prices, cash and portfolio value; `double` for statistics | Monetary exactness / statistical computation |
+| D11 | Weekly bars fetched from the API (`interval=1week`), one cache file per (symbol, interval) | Simpler than resampling. The bar of the current, unfinished week is dropped |
 
-Limite connue : prix ajustés des splits ; les dividendes semblent non inclus (rendement en prix, pas rendement total). À mentionner dans le rapport.
+Known limitation: prices are split-adjusted; dividends appear not to be included (price return, not total return). To be stated in the report.
 
-## Moteur
-| # | Décision | Justification |
+## Engine
+| # | Decision | Rationale |
 |---|---|---|
-| D7 | Bar par bar | Évite le look-ahead par construction |
-| D8 | Signal à la clôture de t, exécution à l'ouverture de t+1 | Pas de fill optimiste |
-| D9 | Quantités signées (long/short dans le moteur), long-only all-in par défaut, 5 bps de frais + 5 bps de slippage, capital initial paramétrable | Le ratio trading exige une jambe courte |
-| D10 | Multi-actifs dès le départ | Le ratio trading utilise deux actifs |
-| D18 | `IStrategy` renvoie des poids cibles par actif ; le moteur convertit en ordres | Mono-actif : 0 ou 1. Ratio trading et futures stratégies de portefeuille sans réécriture |
-| D12 | Stratégies = classes C# avec paramètres déclarés par attributs ; l'UI génère le formulaire par réflexion ; gabarit fourni | Correspond aux « templates » du sujet |
-| D13 | Sharpe en √252, taux sans risque 0 paramétrable ; rendement cumulé, CAGR, volatilité, max drawdown, nombre de trades, win rate | Standard |
+| D7 | Bar by bar | Avoids look-ahead by construction |
+| D8 | Signal at the close of t, execution at the open of t+1 | No optimistic fills |
+| D9 | Signed quantities (long/short in the engine), long-only all-in by default, 5 bps fees + 5 bps slippage, configurable starting capital | Ratio trading needs a short leg |
+| D10 | Multi-asset from the start | Ratio trading uses two assets |
+| D18 | `IStrategy` returns target weights per asset; the engine converts them into orders | Single asset: 0 or 1. Ratio trading and future portfolio strategies need no rewrite |
+| D12 | Strategies = C# classes with parameters declared by attributes; the UI builds its form by reflection; a template is provided | Matches the "templates" requirement of the assignment |
+| D13 | Sharpe with √252, risk-free rate 0 (configurable); cumulative return, CAGR, volatility, max drawdown, number of trades, win rate | Standard |
 
-## Stratégies (6) + benchmark
+## Strategies (6) + benchmark
 1. Moving Average Crossover (SMA)
 2. Mean Reversion RSI
 3. Mean Reversion Bollinger
-4. Momentum MACD (standard : EMA12 − EMA26, signal EMA9). Le PDF du sujet inverse la soustraction : noté dans le rapport
+4. Momentum MACD (standard: EMA12 − EMA26, signal EMA9). The assignment PDF reverses the subtraction: mention in the report
 5. Breakout (Donchian)
-6. Ratio Trading (z-score du log-ratio de deux actions, ex. KO/PEP)
-+ Buy & Hold comme benchmark.
+6. Ratio Trading (z-score of the log ratio of two stocks, e.g. KO/PEP)
++ Buy & Hold as the benchmark.
 
-## Interface et livrables
-| # | Décision |
+## Interface and deliverables
+| # | Decision |
 |---|---|
-| D14 | Blazor Web App (interactivité serveur) |
-| D15 | Graphiques : Blazor-ApexCharts, compatibilité à vérifier |
-| D16 | Rapport : HTML autonome imprimable d'abord, PDF ensuite si le temps le permet |
-| D17 | Tests xUnit (indicateurs, moteur, anti look-ahead) ; clé API via user-secrets |
+| D14 | Blazor Web App (server interactivity) |
+| D15 | Charts: hand-written SVG component (`LineChart`), no third-party package. **Changed from the initial Blazor-ApexCharts plan** — fewer dependencies and nothing to break |
+| D16 | Report: standalone printable HTML (styles and charts embedded), downloaded from the results page |
+| D17 | xUnit tests (indicators, engine, anti look-ahead, strategies, data, report); API key through user-secrets or the git-ignored `appsettings.Development.json` |
 
-## Précisions du moteur (module Engine)
-- Un symbole n'est négocié que lorsque son poids cible change ; entre deux signaux, la position dérive avec le prix (pas de rééquilibrage quotidien).
-- D19 : exposition brute (somme des |poids|) plafonnée à 100 % par défaut — pas de levier caché.
-- Parts fractionnaires ; dimensionnement avec une marge pour les frais et le slippage.
-- Prix de revient moyen, frais inclus : le gain réalisé de chaque exécution de clôture est net de frais.
-- Pas de frais d'emprunt ni d'appel de marge sur les positions courtes (simplification à signaler dans le rapport).
-- Dates alignées par jointure interne entre les symboles.
+## Engine details (Engine module)
+- A symbol is only traded when its target weight changes; between two signals the position drifts with the price (no daily rebalancing).
+- D19: gross exposure (sum of |weights|) capped at 100% by default — no hidden leverage.
+- Fractional shares; sizing keeps a margin for fees and slippage.
+- Average cost basis, fees included: the realized gain of each closing fill is net of fees.
+- No borrowing costs or margin calls on short positions (simplification to state in the report).
+- Dates are aligned by an inner join across symbols.
 
-## Définitions des métriques (module Metrics)
-- Rendement d'une période : E(t)/E(t-1) − 1 ; annualisation en √252 (journalier) ou √52 (hebdomadaire).
-- Volatilité : écart-type d'échantillon (n − 1) des rendements, annualisé.
-- Sharpe : (rendement moyen − taux sans risque / périodes par an) / écart-type × √périodes par an ; valeur 0 si l'écart-type est nul. Taux sans risque : 0 par défaut, paramétrable.
-- CAGR : (valeur finale / capital initial)^(1 / années) − 1, années = jours calendaires / 365,25.
-- Max drawdown : plus forte baisse relative depuis un sommet (valeur négative).
-- Trade fermé = exécution dont le gain réalisé est non nul ; taux de trades gagnants = gagnants / fermés (frais inclus).
-- Limite : un Sharpe ou un CAGR calculé sur une période courte est peu significatif ; à rappeler dans le rapport.
+## Metric definitions (Metrics module)
+- Period return: E(t)/E(t-1) − 1; annualized with √252 (daily) or √52 (weekly).
+- Volatility: sample standard deviation (n − 1) of returns, annualized.
+- Sharpe: (mean return − risk-free rate / periods per year) / standard deviation × √periods per year; 0 if the standard deviation is zero. Risk-free rate: 0 by default, configurable.
+- CAGR: (final value / initial capital)^(1 / years) − 1, years = calendar days / 365.25.
+- Max drawdown: largest relative drop from a peak (negative value).
+- Closed trade = a fill whose realized gain is non-zero; win rate = winners / closed (fees included).
+- Limitation: a Sharpe ratio or CAGR computed over a short period is not very meaningful; to recall in the report.
 
-## Stratégies (module Strategies)
-- Les stratégies ne gardent aucun état : à chaque clôture, elles recalculent les poids de tout l'historique visible et retiennent le dernier. Simple, testable, sans look-ahead ; coût en O(n²) acceptable pour quelques milliers de barres.
-- Découverte par réflexion : toute classe marquée `[StrategyInfo]` apparaît dans le catalogue ; ses propriétés marquées `[Param]` alimentent le formulaire de l'interface (D12).
-- Croisement SMA : achat au croisement haussier, sortie au croisement baissier (seuls les croisements observés déclenchent, pas l'état initial).
-- RSI : achat sous le seuil de survente, sortie au-dessus du seuil de surachat, position conservée entre les deux.
-- Bollinger : achat sous la bande basse ; sortie à la moyenne par défaut (le guide du sujet propose la bande haute, disponible en option) — écart assumé : sortir à la bande haute maintient la position très longtemps.
-- MACD : croisement MACD / ligne de signal (momentum « simple » : ROC non retenu).
-- Breakout : achat si la clôture dépasse le plus haut des N barres précédentes, sortie sous le plus bas des M barres précédentes (canal de Donchian).
-- Ratio trading : z-score du log-ratio A/B ; entrée à ±EntryZ, sortie quand |z| repasse sous ExitZ ; jambes de 50 % (exposition brute 100 %).
-- Buy & Hold : benchmark.
+## Strategy rules (Strategies module)
+- Strategies keep no state: at each close they recompute the weights of the whole visible history and keep the last one. Simple, testable, free of look-ahead; O(n²) cost is acceptable for a few thousand bars.
+- Discovery by reflection: any class marked `[StrategyInfo]` appears in the catalog; its properties marked `[Param]` feed the UI form (D12).
+- SMA crossover: buy on the upward cross, exit on the downward cross (only observed crossings trigger, not the initial state).
+- RSI: buy below the oversold threshold, exit above the overbought threshold, position kept in between.
+- Bollinger: buy below the lower band; exit at the middle band by default (the assignment guide suggests the upper band, available as an option) — a deliberate deviation: exiting at the upper band keeps the position open for a very long time.
+- MACD: MACD / signal line crossover ("simple" momentum: ROC not retained).
+- Breakout: buy if the close exceeds the highest high of the previous N bars, exit below the lowest low of the previous M bars (Donchian channel).
+- Ratio trading: z-score of the A/B log ratio; entry at ±EntryZ, exit when |z| falls back under ExitZ; 50% legs (gross exposure 100%).
+- Buy & Hold: benchmark.
+
+## Data layer (Data and Services modules)
+- Provider chain: local cache around Twelve Data first; if that fails, CSV files from `market-data/csv`. Both errors are reported together when both fail.
+- CSV files: `SYMBOL_daily.csv` / `SYMBOL_weekly.csv` (or `SYMBOL.csv` for daily data); the separator (`,` or `;`) is detected automatically.
+- The benchmark (Buy & Hold on the first asset) runs over exactly the same dates as the strategy so the comparison is fair.

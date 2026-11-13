@@ -2,28 +2,28 @@ using Backtester.Web.Domain;
 
 namespace Backtester.Web.Strategies;
 
-/// <summary>Une stratégie qui doit connaître les symboles qu'elle négocie.</summary>
+/// <summary>A strategy that needs to know which symbols it trades.</summary>
 public interface ISymbolBound
 {
     void Bind(IReadOnlyList<string> symbols);
 }
 
 /// <summary>
-/// Base des stratégies sur un seul actif. Une stratégie ne garde AUCUN état entre deux appels : à chaque clôture,
-/// <see cref="ComputeWeights"/> recalcule le poids cible de chaque barre de l'historique visible
-/// (le poids de la barre i n'utilise que les barres ≤ i) et on retient le dernier. C'est simple, testable
-/// et sans look-ahead par construction.
+/// Base class for single-asset strategies. A strategy keeps NO state between calls: at each close,
+/// <see cref="ComputeWeights"/> recomputes the target weight of every bar of the visible history
+/// (bar i's weight only uses bars ≤ i) and the last one is kept. This is simple, testable
+/// and free of look-ahead by construction.
 /// </summary>
 public abstract class SingleAssetStrategy : IStrategy, ISymbolBound
 {
-    /// <summary>Symbole négocié ; par défaut, le premier symbole du marché.</summary>
+    /// <summary>Traded symbol; by default, the first symbol of the market.</summary>
     public string? Symbol { get; set; }
 
     public abstract string Name { get; }
 
     public abstract int WarmupBars { get; }
 
-    /// <summary>Poids cible pour chaque barre de <paramref name="bars"/> (même longueur). Le poids i n'utilise que les barres ≤ i.</summary>
+    /// <summary>Target weight for each bar of <paramref name="bars"/> (same length). Weight i only uses bars ≤ i.</summary>
     public abstract decimal[] ComputeWeights(IReadOnlyList<Bar> bars);
 
     public TargetWeights OnBar(StrategyContext context)

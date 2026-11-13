@@ -8,8 +8,8 @@ public class IndicatorContractTests
         Enumerable.Range(0, length).Select(i => 100 + 10 * Math.Sin(i / 5.0) + i * 0.1).ToArray();
 
     /// <summary>
-    /// Anti look-ahead : calculer l'indicateur sur 80 points ou sur les 50 premiers
-    /// doit donner exactement les mêmes 50 premières valeurs.
+    /// Anti look-ahead: computing the indicator over 80 points or over the first 50
+    /// must give exactly the same first 50 values.
     /// </summary>
     private static void AssertNoLookAhead(Func<double[], double[]> indicator)
     {

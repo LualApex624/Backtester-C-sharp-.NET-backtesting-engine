@@ -6,7 +6,7 @@ namespace Backtester.Tests.Data;
 
 public class TwelveDataProviderTests
 {
-    // Twelve Data renvoie normalement les barres de la plus récente à la plus ancienne.
+    // Twelve Data normally returns bars from newest to oldest.
     private const string DailyJson = """
         {"meta":{"symbol":"AAPL","interval":"1day"},
          "values":[
@@ -55,7 +55,7 @@ public class TwelveDataProviderTests
     [Fact]
     public void Weekly_drops_the_unfinished_current_week()
     {
-        // Le 13/11/2026, la barre du lundi 09/11 n'est pas terminée ; celle du 02/11 l'est.
+        // On 2026-11-13, the bar of Monday 2026-11-09 is not finished; the one of 2026-11-02 is.
         var series = TwelveDataProvider.ParseTimeSeries("AAPL", Timeframe.Weekly, WeeklyJson, new DateOnly(2026, 11, 13));
 
         Assert.Single(series.Bars);

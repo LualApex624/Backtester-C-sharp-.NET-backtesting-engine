@@ -3,17 +3,17 @@ using Backtester.Web.Indicators;
 
 namespace Backtester.Web.Strategies;
 
-[StrategyInfo("donchian-breakout", "Breakout (canal de Donchian)", Order = 5,
-    Description = "Achat quand la clôture dépasse le plus haut des N barres précédentes (résistance), sortie quand elle passe sous le plus bas des M barres précédentes (support).")]
+[StrategyInfo("donchian-breakout", "Breakout (Donchian channel)", Order = 5,
+    Description = "Buy when the close exceeds the highest high of the previous N bars (resistance); exit when it falls below the lowest low of the previous M bars (support).")]
 public sealed class DonchianBreakoutStrategy : SingleAssetStrategy
 {
-    [Param("Période d'entrée (résistance)", Min = 2, Max = 250)]
+    [Param("Entry period (resistance)", Min = 2, Max = 250)]
     public int EntryPeriod { get; set; } = 20;
 
-    [Param("Période de sortie (support)", Min = 2, Max = 250)]
+    [Param("Exit period (support)", Min = 2, Max = 250)]
     public int ExitPeriod { get; set; } = 10;
 
-    public override string Name => $"Breakout Donchian {EntryPeriod}/{ExitPeriod}";
+    public override string Name => $"Donchian Breakout {EntryPeriod}/{ExitPeriod}";
 
     public override int WarmupBars => Math.Max(EntryPeriod, ExitPeriod) + 1;
 

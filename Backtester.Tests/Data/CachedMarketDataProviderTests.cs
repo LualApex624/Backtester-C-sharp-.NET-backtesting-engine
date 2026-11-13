@@ -26,7 +26,7 @@ public class CachedMarketDataProviderTests : IDisposable
             Calls++;
             if (Fail)
             {
-                throw new MarketDataException("API indisponible");
+                throw new MarketDataException("API unavailable");
             }
 
             var bars = new[]
@@ -48,7 +48,7 @@ public class CachedMarketDataProviderTests : IDisposable
         var second = await cache.GetSeriesAsync("AAPL", Timeframe.Daily);
 
         Assert.Equal(1, inner.Calls);
-        Assert.Equal(first.Bars, second.Bars);   // aller-retour exact, décimales comprises
+        Assert.Equal(first.Bars, second.Bars);   // exact round trip, decimals included
     }
 
     [Fact]

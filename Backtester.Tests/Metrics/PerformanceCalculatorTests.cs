@@ -7,7 +7,7 @@ namespace Backtester.Tests.Metrics;
 
 public class PerformanceCalculatorTests
 {
-    // Capital initial par défaut : 10 000. Rendements de la série ci-dessous : +10 %, -10 %, +10 %.
+    // Default initial capital: 10,000. Returns of the series below: +10%, -10%, +10%.
     private static readonly decimal[] Wave = { 10_000m, 11_000m, 9_900m, 10_890m };
 
     private static BacktestResult Result(decimal[] equities, IEnumerable<Fill>? fills = null, int stepDays = 1)
@@ -31,7 +31,7 @@ public class PerformanceCalculatorTests
     {
         var metrics = PerformanceCalculator.Compute(Result(Wave), Timeframe.Daily);
 
-        Assert.Equal(-0.1, metrics.MaxDrawdown, 9);   // sommet 11 000, creux 9 900
+        Assert.Equal(-0.1, metrics.MaxDrawdown, 9);   // peak 11,000, trough 9,900
     }
 
     [Fact]
@@ -40,7 +40,7 @@ public class PerformanceCalculatorTests
         var metrics = PerformanceCalculator.Compute(Result(Wave), Timeframe.Daily);
 
         var mean = 0.1 / 3.0;
-        var std = Math.Sqrt(0.12 / 9.0);   // écart-type d'échantillon de (+0,1 ; -0,1 ; +0,1)
+        var std = Math.Sqrt(0.12 / 9.0);   // sample standard deviation of (+0.1, -0.1, +0.1)
         Assert.Equal(mean, metrics.AverageReturn, 9);
         Assert.Equal(std * Math.Sqrt(252), metrics.Volatility, 9);
         Assert.Equal(mean / std * Math.Sqrt(252), metrics.Sharpe, 9);
@@ -58,7 +58,7 @@ public class PerformanceCalculatorTests
     [Fact]
     public void Cagr_is_annualised_over_calendar_days()
     {
-        // 10 000 -> 11 000 en 365 jours
+        // 10,000 -> 11,000 over 365 days
         var metrics = PerformanceCalculator.Compute(Result(new[] { 10_000m, 11_000m }, stepDays: 365), Timeframe.Daily);
 
         var expected = Math.Pow(1.1, 365.25 / 365.0) - 1.0;
@@ -82,12 +82,12 @@ public class PerformanceCalculatorTests
         var day = new DateOnly(2026, 1, 6);
         var fills = new[]
         {
-            new Fill(day, "AAA", 1m, 100m, 0m, 0m),      // ouverture
-            new Fill(day, "AAA", -1m, 150m, 0m, 50m),    // clôture gagnante
-            new Fill(day, "AAA", 1m, 100m, 0m, 0m),      // ouverture
-            new Fill(day, "AAA", -1m, 80m, 0m, -20m),    // clôture perdante
-            new Fill(day, "AAA", 1m, 100m, 0m, 0m),      // ouverture
-            new Fill(day, "AAA", -1m, 110m, 0m, 10m)     // clôture gagnante
+            new Fill(day, "AAA", 1m, 100m, 0m, 0m),      // opening fill
+            new Fill(day, "AAA", -1m, 150m, 0m, 50m),    // winning close
+            new Fill(day, "AAA", 1m, 100m, 0m, 0m),      // opening fill
+            new Fill(day, "AAA", -1m, 80m, 0m, -20m),    // losing close
+            new Fill(day, "AAA", 1m, 100m, 0m, 0m),      // opening fill
+            new Fill(day, "AAA", -1m, 110m, 0m, 10m)     // winning close
         };
 
         var metrics = PerformanceCalculator.Compute(Result(new[] { 10_000m, 10_040m }, fills), Timeframe.Daily);
@@ -123,7 +123,7 @@ public class PerformanceCalculatorTests
             buyAndHold, market, new BacktestSettings { FeeBps = 0m, SlippageBps = 0m });
         var metrics = PerformanceCalculator.Compute(result, market.Timeframe);
 
-        Assert.Equal(120.0 / 106.0 - 1.0, metrics.TotalReturn, 9);   // acheté à 106, valorisé à 120
+        Assert.Equal(120.0 / 106.0 - 1.0, metrics.TotalReturn, 9);   // bought at 106, valued at 120
         Assert.Equal(1, metrics.TradeCount);
         Assert.Equal(0, metrics.ClosedTradeCount);
     }

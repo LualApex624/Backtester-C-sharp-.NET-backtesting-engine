@@ -4,16 +4,16 @@ using Backtester.Web.Indicators;
 namespace Backtester.Web.Strategies;
 
 [StrategyInfo("macd-momentum", "Momentum (MACD)", Order = 4,
-    Description = "Achat quand la ligne MACD (EMA rapide − EMA lente) croise sa ligne de signal à la hausse, sortie au croisement à la baisse.")]
+    Description = "Buy when the MACD line (fast EMA − slow EMA) crosses above its signal line; exit when it crosses below.")]
 public sealed class MacdMomentumStrategy : SingleAssetStrategy
 {
-    [Param("EMA rapide", Min = 2, Max = 100)]
+    [Param("Fast EMA", Min = 2, Max = 100)]
     public int FastPeriod { get; set; } = 12;
 
-    [Param("EMA lente", Min = 3, Max = 200)]
+    [Param("Slow EMA", Min = 3, Max = 200)]
     public int SlowPeriod { get; set; } = 26;
 
-    [Param("Ligne de signal (EMA du MACD)", Min = 2, Max = 100)]
+    [Param("Signal line (EMA of the MACD)", Min = 2, Max = 100)]
     public int SignalPeriod { get; set; } = 9;
 
     public override string Name => $"MACD {FastPeriod}/{SlowPeriod}/{SignalPeriod}";
@@ -24,7 +24,7 @@ public sealed class MacdMomentumStrategy : SingleAssetStrategy
     {
         if (FastPeriod >= SlowPeriod)
         {
-            throw new InvalidOperationException("L'EMA rapide doit être inférieure à l'EMA lente.");
+            throw new InvalidOperationException("The fast EMA must be shorter than the slow EMA.");
         }
 
         var macd = TechnicalIndicators.Macd(TechnicalIndicators.Closes(bars), FastPeriod, SlowPeriod, SignalPeriod);

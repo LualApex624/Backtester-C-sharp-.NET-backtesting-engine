@@ -5,9 +5,9 @@ using Backtester.Web.Domain;
 namespace Backtester.Web.Data;
 
 /// <summary>
-/// Cache local en fichiers CSV (un fichier par symbole et par fréquence, ex. « AAPL_daily.csv »).
-/// Si le fichier est assez récent, l'API n'est pas appelée ; si l'API échoue et qu'un fichier plus ancien existe,
-/// on s'en sert plutôt que de bloquer l'utilisateur.
+/// Local cache of CSV files (one file per symbol and frequency, e.g. "AAPL_daily.csv").
+/// If the file is recent enough, the API is not called; if the API fails and an older file exists,
+/// the older file is used rather than blocking the user.
 /// </summary>
 public sealed class CachedMarketDataProvider : IMarketDataProvider
 {
@@ -73,7 +73,7 @@ public sealed class CachedMarketDataProvider : IMarketDataProvider
                 .Append(bar.Volume.ToString(CultureInfo.InvariantCulture)).Append('\n');
         }
 
-        // Écriture dans un fichier temporaire puis remplacement : pas de fichier à moitié écrit.
+        // Write to a temporary file, then replace: never leave a half-written file.
         var temp = path + ".tmp";
         File.WriteAllText(temp, text.ToString());
         File.Move(temp, path, overwrite: true);

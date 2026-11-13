@@ -14,7 +14,7 @@ TestResults/
 # OS
 .DS_Store
 
-# Secrets et données locales (ne jamais commiter la clé API)
+# Secrets and local data (never commit the API key)
 appsettings.Development.json
 secrets.json
 *.db

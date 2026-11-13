@@ -3,17 +3,17 @@ using Backtester.Web.Indicators;
 
 namespace Backtester.Web.Strategies;
 
-[StrategyInfo("rsi-reversion", "Retour à la moyenne (RSI)", Order = 2,
-    Description = "Achat quand le RSI passe sous le seuil de survente, sortie quand il dépasse le seuil de surachat. Entre les deux seuils, on garde la position.")]
+[StrategyInfo("rsi-reversion", "Mean reversion (RSI)", Order = 2,
+    Description = "Buy when the RSI falls below the oversold threshold; exit when it rises above the overbought threshold. Between the two thresholds, the position is kept.")]
 public sealed class RsiMeanReversionStrategy : SingleAssetStrategy
 {
-    [Param("Période RSI", Min = 2, Max = 100)]
+    [Param("RSI period", Min = 2, Max = 100)]
     public int Period { get; set; } = 14;
 
-    [Param("Seuil de survente (achat)", Min = 1, Max = 49)]
+    [Param("Oversold threshold (buy)", Min = 1, Max = 49)]
     public double Oversold { get; set; } = 30;
 
-    [Param("Seuil de surachat (sortie)", Min = 51, Max = 99)]
+    [Param("Overbought threshold (exit)", Min = 51, Max = 99)]
     public double Overbought { get; set; } = 70;
 
     public override string Name => $"RSI {Period} ({Oversold}/{Overbought})";
@@ -24,7 +24,7 @@ public sealed class RsiMeanReversionStrategy : SingleAssetStrategy
     {
         if (Oversold >= Overbought)
         {
-            throw new InvalidOperationException("Le seuil de survente doit être inférieur au seuil de surachat.");
+            throw new InvalidOperationException("The oversold threshold must be below the overbought threshold.");
         }
 
         var rsi = TechnicalIndicators.Rsi(TechnicalIndicators.Closes(bars), Period);

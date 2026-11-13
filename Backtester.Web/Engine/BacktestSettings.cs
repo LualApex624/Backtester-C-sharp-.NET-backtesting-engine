@@ -1,17 +1,17 @@
 namespace Backtester.Web.Engine;
 
-/// <summary>Paramètres d'un backtest (décision D9). 1 bp (point de base) = 0,01 %.</summary>
+/// <summary>Backtest settings (decision D9). 1 bp (basis point) = 0.01%.</summary>
 public sealed record BacktestSettings
 {
-    /// <summary>Capital de départ.</summary>
+    /// <summary>Starting capital.</summary>
     public decimal InitialCapital { get; init; } = 10_000m;
 
-    /// <summary>Commission, en bps du montant échangé.</summary>
+    /// <summary>Commission, in bps of the traded amount.</summary>
     public decimal FeeBps { get; init; } = 5m;
 
-    /// <summary>Slippage, en bps : on achète un peu plus cher et on vend un peu moins cher que l'ouverture.</summary>
+    /// <summary>Slippage, in bps: we buy slightly above and sell slightly below the open.</summary>
     public decimal SlippageBps { get; init; } = 5m;
 
-    /// <summary>Somme maximale des |poids| (1 = 100 % : pas de levier).</summary>
+    /// <summary>Maximum sum of |weights| (1 = 100%: no leverage).</summary>
     public decimal MaxGrossExposure { get; init; } = 1m;
 }

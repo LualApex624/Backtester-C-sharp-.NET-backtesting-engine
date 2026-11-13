@@ -4,7 +4,7 @@ namespace Backtester.Tests.Engine;
 
 internal static class EngineTestData
 {
-    /// <summary>Série journalière à partir du 2026-01-05 (+ décalage), avec les ouvertures et clôtures données.</summary>
+    /// <summary>Daily series starting 2026-01-05 (+ offset), with the given opens and closes.</summary>
     public static PriceSeries Series(
         string symbol,
         decimal[] opens,
@@ -25,7 +25,7 @@ internal static class EngineTestData
     }
 }
 
-/// <summary>Stratégie de test : la décision est une fonction du contexte.</summary>
+/// <summary>Test strategy: the decision is a function of the context.</summary>
 internal sealed class FuncStrategy : IStrategy
 {
     private readonly Func<StrategyContext, TargetWeights> _decide;

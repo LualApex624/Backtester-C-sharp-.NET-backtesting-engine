@@ -1,90 +1,98 @@
-# Backtester — moteur de backtest C# / .NET
+# Backtester — a C# / .NET backtesting engine
 
-Application web (Blazor, .NET 8) qui rejoue des stratégies de trading sur des prix historiques et mesure leur performance.
-Projet du cours ST2OOS (EFREI, 2026/2027).
+A web application (Blazor, .NET 8) that replays trading strategies on historical prices and measures their performance.
+Project for the ST2OOS course (EFREI, 2026/2027).
 
-## Ce que fait l'application
+## What the application does
 
-- Récupère les prix historiques (journaliers ou hebdomadaires) via l'API **Twelve Data**, les garde dans un cache local, ou les lit depuis des fichiers CSV.
-- Propose **6 stratégies** et un **Buy & Hold** de référence ; chaque stratégie a des réglages modifiables dans l'interface.
-- Simule bar par bar : signal à la clôture, exécution à l'ouverture suivante, frais et slippage à chaque ordre.
-- Calcule : rendement cumulé, rendement annualisé, rendement moyen par période, volatilité, ratio de Sharpe, drawdown maximal, nombre d'ordres, taux de réussite.
-- Affiche courbe de capital, drawdown, indicateurs et liste des ordres, et génère un **rapport HTML** imprimable en PDF.
+- Retrieves historical prices (daily or weekly) from the **Twelve Data** API, keeps them in a local cache, or reads them from CSV files.
+- Provides **6 strategies** and a **Buy & Hold** benchmark; each strategy has adjustable parameters in the interface.
+- Simulates bar by bar: signal at the close, execution at the next open, fees and slippage on every order.
+- Computes: cumulative return, annualized return, average return per period, volatility, Sharpe ratio, maximum drawdown, number of orders, win rate.
+- Displays the equity curve, drawdown, metrics and order list, and generates a **printable HTML report** (print it to PDF from the browser).
 
-## Prérequis
+## Requirements
 
 - [.NET SDK 8](https://dotnet.microsoft.com/download/dotnet/8.0)
-- Une clé gratuite [Twelve Data](https://twelvedata.com) (800 appels par jour) — facultative si tu utilises des fichiers CSV.
+- A free [Twelve Data](https://twelvedata.com) API key (800 calls per day) — optional if you use CSV files.
 
-## Démarrage
+## Getting started
 
 ```bash
-git clone <url-du-depot>
+git clone <repository-url>
 cd Backtester
 
-# Clé API : stockée hors du code (jamais dans git)
+# API key: stored outside the code (never in git)
 dotnet user-secrets init --project Backtester.Web
-dotnet user-secrets set "TwelveData:ApiKey" "TA_CLE" --project Backtester.Web
+dotnet user-secrets set "TwelveData:ApiKey" "YOUR_KEY" --project Backtester.Web
 
 dotnet run --project Backtester.Web
 ```
 
-Puis ouvre l'adresse affichée dans le terminal (par exemple `https://localhost:5001`).
+Then open the address printed in the terminal (for example `http://localhost:5256`).
 
-### Sans clé API : fichiers CSV
+Alternatively, put the key in `Backtester.Web/appsettings.Development.json` (this file is git-ignored):
 
-Dépose des fichiers dans `Backtester.Web/market-data/csv/` :
+```json
+{ "TwelveData": { "ApiKey": "YOUR_KEY" } }
+```
 
-- `AAPL.csv` ou `AAPL_daily.csv` pour le journalier, `AAPL_weekly.csv` pour l'hebdomadaire ;
-- colonnes `date, open, high, low, close` (et `volume`, facultatif) ; séparateur `,` ou `;` ; dates `AAAA-MM-JJ`.
+The key is read when the application starts: restart it after changing the key.
 
-Les prix téléchargés sont mis en cache dans `Backtester.Web/market-data/cache/` (12 h) ; si l'API est indisponible, le cache est utilisé même périmé.
+### Without an API key: CSV files
 
-## Utilisation
+Drop files into `Backtester.Web/market-data/csv/`:
 
-1. Choisis une stratégie, un actif (deux pour le ratio trading), la fréquence, la période, le capital, les frais.
-2. Ajuste les réglages de la stratégie.
-3. Clique sur **Lancer le backtest**, puis éventuellement **Télécharger le rapport (HTML)** ; ouvre-le dans un navigateur et imprime-le en PDF si besoin.
+- `AAPL.csv` or `AAPL_daily.csv` for daily data, `AAPL_weekly.csv` for weekly data;
+- columns `date, open, high, low, close` (and optionally `volume`); separator `,` or `;`; dates `YYYY-MM-DD`.
 
-## Stratégies
+Downloaded prices are cached in `Backtester.Web/market-data/cache/` (12 hours); if the API is unavailable, the cache is used even when stale.
 
-| Stratégie | Règle |
+## Using the application
+
+1. Pick a strategy, an asset (two for ratio trading), the frequency, the period, the capital and the fees.
+2. Adjust the strategy parameters.
+3. Click **Run backtest**, then optionally **Download report (HTML)**; open it in a browser and print it to PDF if needed.
+
+## Strategies
+
+| Strategy | Rule |
 |---|---|
-| Croisement de moyennes mobiles | Achat quand la moyenne courte passe au-dessus de la longue, sortie au croisement inverse |
-| Retour à la moyenne (RSI) | Achat sous le seuil de survente, sortie au-dessus du seuil de surachat |
-| Retour à la moyenne (Bollinger) | Achat sous la bande basse, sortie au retour à la moyenne |
-| Momentum (MACD) | Achat quand le MACD croise sa ligne de signal à la hausse, sortie au croisement inverse |
-| Breakout (Donchian) | Achat si la clôture dépasse le plus haut des N barres précédentes, sortie sous le plus bas des M précédentes |
-| Ratio trading (2 actifs) | Z-score du log du ratio A/B : retour vers la moyenne, jambes de 50 % |
-| Buy & Hold | Référence |
+| Moving average crossover | Buy when the short average crosses above the long one, exit on the opposite cross |
+| Mean reversion (RSI) | Buy below the oversold threshold, exit above the overbought threshold |
+| Mean reversion (Bollinger) | Buy below the lower band, exit when price returns to the mean |
+| Momentum (MACD) | Buy when the MACD crosses above its signal line, exit on the opposite cross |
+| Breakout (Donchian) | Buy when the close exceeds the highest high of the previous N bars, exit below the lowest low of the previous M bars |
+| Ratio trading (2 assets) | Z-score of the log of the A/B ratio: reversion towards the mean, 50% legs |
+| Buy & Hold | Benchmark |
 
-Toutes les stratégies sont « long uniquement » sauf le ratio trading (une jambe courte). Détails et écarts avec le sujet : [docs/decisions.md](docs/decisions.md).
+All strategies are long-only except ratio trading (one short leg). Details and deviations from the assignment: [docs/decisions.md](docs/decisions.md).
 
-### Ajouter sa propre stratégie
+### Adding your own strategy
 
-Une classe C# suffit, elle apparaît automatiquement dans l'interface : voir [docs/custom-strategy.md](docs/custom-strategy.md).
+One C# class is enough, and it appears automatically in the interface: see [docs/custom-strategy.md](docs/custom-strategy.md).
 
 ## Architecture
 
 ```
 Backtester.Web/
-  Domain/       Bar, PriceSeries, IStrategy, TargetWeights… (types de base)
-  Indicators/   SMA, EMA, RSI, MACD, Bollinger, z-score… (causaux, sans regard vers le futur)
-  Strategies/   les stratégies + catalogue découvert par réflexion
-  Engine/       moteur de backtest bar par bar
-  Metrics/      indicateurs de performance
-  Data/         Twelve Data, CSV, cache fichier, chaîne de secours
-  Services/     BacktestService, rapport HTML
-  Components/   interface Blazor (page, graphiques SVG)
-Backtester.Tests/   tests xUnit
-docs/               décisions de conception, gabarit de stratégie
+  Domain/       Bar, PriceSeries, IStrategy, TargetWeights… (core types)
+  Indicators/   SMA, EMA, RSI, MACD, Bollinger, z-score… (causal: never look ahead)
+  Strategies/   the strategies + a reflection-based catalog
+  Engine/       bar-by-bar backtest engine
+  Metrics/      performance metrics
+  Data/         Twelve Data, CSV, file cache, fallback chain
+  Services/     BacktestService, HTML report
+  Components/   Blazor interface (page, SVG charts)
+Backtester.Tests/   xUnit tests
+docs/               design decisions, strategy template, demo script
 ```
 
-Principes :
+Principles:
 
-- **Pas de regard vers le futur** : une stratégie ne reçoit qu'un historique en lecture seule qui lève une erreur si elle tente d'accéder à une barre future ; les indicateurs sont testés pour ne dépendre que du passé.
-- **`decimal` pour l'argent, `double` pour les statistiques.**
-- Décisions de conception : [docs/decisions.md](docs/decisions.md).
+- **No look-ahead**: a strategy only receives a read-only history that throws if it tries to access a future bar; indicators are tested to depend only on the past.
+- **`decimal` for money, `double` for statistics.**
+- Design decisions: [docs/decisions.md](docs/decisions.md).
 
 ## Tests
 
@@ -92,11 +100,11 @@ Principes :
 dotnet test
 ```
 
-Les tests couvrent les indicateurs, le moteur (exécution, frais, positions), les métriques, les stratégies (valeurs vérifiées à la main, absence de regard vers le futur), les fournisseurs de données et le rapport.
+The tests cover the indicators, the engine (execution, fees, positions), the metrics, the strategies (hand-checked values, absence of look-ahead), the data providers and the report.
 
-## Limites connues
+## Known limitations
 
-- Prix ajustés des splits **sans dividendes** : rendement « prix » uniquement.
-- Une seule période et un seul jeu de paramètres par lancement, sans validation hors échantillon : risque de surajustement.
-- Pas de levier, de taxes, d'impact de marché ni de gestion de la liquidité.
-- Offre gratuite Twelve Data : 8 appels par minute, 800 par jour, 5000 barres par requête.
+- Prices are split-adjusted **without dividends**: price return only.
+- One period and one parameter set per run, with no out-of-sample validation: risk of overfitting.
+- No leverage, taxes, market impact or liquidity modelling.
+- Twelve Data free tier: 8 calls per minute, 800 per day, 5,000 bars per request.

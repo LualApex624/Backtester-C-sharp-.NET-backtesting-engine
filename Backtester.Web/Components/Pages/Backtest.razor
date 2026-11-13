@@ -17,10 +17,10 @@
     <div class="col-lg-4">
         <div class="card">
             <div class="card-body">
-                <h2 class="h5">Paramètres</h2>
+                <h2 class="h5">Settings</h2>
 
                 <div class="mb-2">
-                    <label class="form-label small">Stratégie</label>
+                    <label class="form-label small">Strategy</label>
                     <select class="form-select form-select-sm" value="@_strategyId" @onchange="OnStrategyChanged">
                         @foreach (var s in StrategyCatalog.All)
                         {
@@ -31,46 +31,46 @@
                 </div>
 
                 <div class="mb-2">
-                    <label class="form-label small">@(Descriptor.AssetCount == 2 ? "Actif A (ex. KO)" : "Actif (ex. AAPL)")</label>
+                    <label class="form-label small">@(Descriptor.AssetCount == 2 ? "Asset A (e.g. KO)" : "Asset (e.g. AAPL)")</label>
                     <input class="form-control form-control-sm" @bind="_symbolA" />
                 </div>
 
                 @if (Descriptor.AssetCount == 2)
                 {
                     <div class="mb-2">
-                        <label class="form-label small">Actif B (ex. PEP)</label>
+                        <label class="form-label small">Asset B (e.g. PEP)</label>
                         <input class="form-control form-control-sm" @bind="_symbolB" />
                     </div>
                 }
 
                 <div class="row g-2 mb-2">
                     <div class="col-6">
-                        <label class="form-label small">Fréquence</label>
+                        <label class="form-label small">Frequency</label>
                         <select class="form-select form-select-sm" @bind="_timeframe">
-                            <option value="Daily">Journalière</option>
-                            <option value="Weekly">Hebdomadaire</option>
+                            <option value="Daily">Daily</option>
+                            <option value="Weekly">Weekly</option>
                         </select>
                     </div>
                     <div class="col-6">
-                        <label class="form-label small">Capital de départ</label>
+                        <label class="form-label small">Starting capital</label>
                         <input class="form-control form-control-sm" type="number" step="any" @bind="_capital" />
                     </div>
                 </div>
 
                 <div class="row g-2 mb-2">
                     <div class="col-6">
-                        <label class="form-label small">Début (facultatif)</label>
+                        <label class="form-label small">Start (optional)</label>
                         <input class="form-control form-control-sm" type="date" value="@_from" @onchange="@(e => _from = e.Value?.ToString() ?? string.Empty)" />
                     </div>
                     <div class="col-6">
-                        <label class="form-label small">Fin (facultatif)</label>
+                        <label class="form-label small">End (optional)</label>
                         <input class="form-control form-control-sm" type="date" value="@_to" @onchange="@(e => _to = e.Value?.ToString() ?? string.Empty)" />
                     </div>
                 </div>
 
                 <div class="row g-2 mb-3">
                     <div class="col-6">
-                        <label class="form-label small">Frais (bps)</label>
+                        <label class="form-label small">Fees (bps)</label>
                         <input class="form-control form-control-sm" type="number" step="any" @bind="_feeBps" />
                     </div>
                     <div class="col-6">
@@ -81,7 +81,7 @@
 
                 @if (Descriptor.Parameters.Count > 0)
                 {
-                    <h3 class="h6">Réglages de la stratégie</h3>
+                    <h3 class="h6">Strategy parameters</h3>
                     @foreach (var p in Descriptor.Parameters)
                     {
                         <div class="mb-2">
@@ -102,12 +102,12 @@
                 }
 
                 <button class="btn btn-primary w-100 mt-2" disabled="@_running" @onclick="RunAsync">
-                    @(_running ? "Calcul en cours…" : "Lancer le backtest")
+                    @(_running ? "Running…" : "Run backtest")
                 </button>
 
                 <p class="small text-muted mt-3 mb-0">
-                    Signal à la clôture, exécution à l'ouverture suivante. Frais et slippage appliqués à chaque ordre.
-                    Les prix sont ajustés des splits mais sans dividendes.
+                    Signal at the close, execution at the next open. Fees and slippage apply to every order.
+                    Prices are split-adjusted but exclude dividends.
                 </p>
             </div>
         </div>
@@ -122,8 +122,8 @@
         @if (_run is null && _error is null)
         {
             <div class="alert alert-secondary">
-                Choisis une stratégie et un actif, puis lance le backtest. Les prix sont téléchargés
-                (clé Twelve Data) ou lus dans le dossier <code>market-data/csv</code>.
+                Pick a strategy and an asset, then run the backtest. Prices are downloaded
+                (Twelve Data key) or read from the <code>market-data/csv</code> folder.
             </div>
         }
 
@@ -131,21 +131,21 @@
         {
             <h2 class="h5">@_run.Result.StrategyName — @string.Join(" / ", _run.Symbols)</h2>
             <p class="text-muted small">
-                @_dates[0].ToString("yyyy-MM-dd") → @_dates[^1].ToString("yyyy-MM-dd") · @_dates.Count barres
-                (@(_run.Request.Timeframe == Timeframe.Daily ? "journalières" : "hebdomadaires"))
+                @_dates[0].ToString("yyyy-MM-dd") → @_dates[^1].ToString("yyyy-MM-dd") · @_dates.Count bars
+                (@(_run.Request.Timeframe == Timeframe.Daily ? "daily" : "weekly"))
             </p>
 
-            <button class="btn btn-outline-primary btn-sm mb-3" @onclick="DownloadReportAsync">Télécharger le rapport (HTML)</button>
+            <button class="btn btn-outline-primary btn-sm mb-3" @onclick="DownloadReportAsync">Download report (HTML)</button>
 
-            <LineChart Title="Valeur du portefeuille" Dates="_dates" Series="_equitySeries" />
-            <LineChart Title="Drawdown (baisse depuis le plus haut)" Dates="_dates" Series="_drawdownSeries" Percent="true" />
+            <LineChart Title="Portfolio value" Dates="_dates" Series="_equitySeries" />
+            <LineChart Title="Drawdown (drop from the running peak)" Dates="_dates" Series="_drawdownSeries" Percent="true" />
 
             <h3 class="h6">Performance</h3>
             <table class="table table-sm mb-4">
                 <thead>
                     <tr>
                         <th></th>
-                        <th class="text-end">Stratégie</th>
+                        <th class="text-end">Strategy</th>
                         <th class="text-end">Buy &amp; Hold</th>
                     </tr>
                 </thead>
@@ -161,10 +161,10 @@
                 </tbody>
             </table>
 
-            <h3 class="h6">Ordres exécutés (@_run.Result.Fills.Count)</h3>
+            <h3 class="h6">Orders executed (@_run.Result.Fills.Count)</h3>
             @if (_run.Result.Fills.Count == 0)
             {
-                <p class="text-muted">Aucun ordre : la stratégie n'a jamais déclenché de signal sur cette période.</p>
+                <p class="text-muted">No orders: the strategy never triggered a signal over this period.</p>
             }
             else
             {
@@ -173,12 +173,12 @@
                         <thead>
                             <tr>
                                 <th>Date</th>
-                                <th>Actif</th>
-                                <th>Sens</th>
-                                <th class="text-end">Quantité</th>
-                                <th class="text-end">Prix</th>
-                                <th class="text-end">Frais</th>
-                                <th class="text-end">Gain réalisé</th>
+                                <th>Asset</th>
+                                <th>Side</th>
+                                <th class="text-end">Quantity</th>
+                                <th class="text-end">Price</th>
+                                <th class="text-end">Fee</th>
+                                <th class="text-end">Realized gain</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -187,7 +187,7 @@
                                 <tr>
                                     <td>@fill.Date.ToString("yyyy-MM-dd")</td>
                                     <td>@fill.Symbol</td>
-                                    <td>@(fill.Quantity > 0 ? "Achat" : "Vente")</td>
+                                    <td>@(fill.Quantity > 0 ? "Buy" : "Sell")</td>
                                     <td class="text-end">@Fmt.Quantity(Math.Abs(fill.Quantity))</td>
                                     <td class="text-end">@Fmt.Money(fill.Price)</td>
                                     <td class="text-end">@Fmt.Money(fill.Fee)</td>
@@ -199,7 +199,7 @@
                 </div>
                 @if (_run.Result.Fills.Count > 500)
                 {
-                    <p class="small text-muted">Seuls les 500 premiers ordres sont affichés.</p>
+                    <p class="small text-muted">Only the first 500 orders are shown.</p>
                 }
             }
         }
@@ -261,7 +261,7 @@
             return "";
         }
 
-        return $" ({p.Min.ToString(CultureInfo.InvariantCulture)} à {p.Max.ToString(CultureInfo.InvariantCulture)})";
+        return $" ({p.Min.ToString(CultureInfo.InvariantCulture)} to {p.Max.ToString(CultureInfo.InvariantCulture)})";
     }
 
     private async Task RunAsync()
@@ -275,12 +275,12 @@
             _dates = run.Result.Equity.Select(e => e.Date).ToList();
             _equitySeries = new List<ChartSeries>
             {
-                new("Stratégie", "#2563eb", run.Result.Equity.Select(e => (double)e.Equity).ToList()),
+                new("Strategy", "#2563eb", run.Result.Equity.Select(e => (double)e.Equity).ToList()),
                 new("Buy & Hold", "#9ca3af", run.Benchmark.Equity.Select(e => (double)e.Equity).ToList())
             };
             _drawdownSeries = new List<ChartSeries>
             {
-                new("Stratégie", "#2563eb", EquityAnalysis.Drawdowns(run.Result.Equity)),
+                new("Strategy", "#2563eb", EquityAnalysis.Drawdowns(run.Result.Equity)),
                 new("Buy & Hold", "#9ca3af", EquityAnalysis.Drawdowns(run.Benchmark.Equity))
             };
             _run = run;
@@ -317,7 +317,7 @@
                 var text = _paramText[p.PropertyName];
                 if (string.IsNullOrWhiteSpace(text))
                 {
-                    throw new ArgumentException($"Le réglage « {p.Label} » est vide.");
+                    throw new ArgumentException($"The parameter \"{p.Label}\" is empty.");
                 }
 
                 parameters[p.PropertyName] = text.Trim();
@@ -326,23 +326,23 @@
 
         var settings = new BacktestSettings
         {
-            InitialCapital = ParseDecimal(_capital, "Capital de départ"),
-            FeeBps = ParseDecimal(_feeBps, "Frais"),
+            InitialCapital = ParseDecimal(_capital, "Starting capital"),
+            FeeBps = ParseDecimal(_feeBps, "Fees"),
             SlippageBps = ParseDecimal(_slippageBps, "Slippage")
         };
         if (settings.InitialCapital <= 0m || settings.FeeBps < 0m || settings.SlippageBps < 0m)
         {
-            throw new ArgumentException("Le capital doit être positif, les frais et le slippage ne peuvent pas être négatifs.");
+            throw new ArgumentException("Capital must be positive; fees and slippage cannot be negative.");
         }
 
         return new BacktestRequest(
-            _strategyId, symbols, _timeframe, ParseDate(_from, "début"), ParseDate(_to, "fin"), parameters, settings);
+            _strategyId, symbols, _timeframe, ParseDate(_from, "start"), ParseDate(_to, "end"), parameters, settings);
     }
 
     private static decimal ParseDecimal(string text, string label) =>
         decimal.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var value)
             ? value
-            : throw new ArgumentException($"Valeur invalide : {label}.");
+            : throw new ArgumentException($"Invalid value: {label}.");
 
     private static DateOnly? ParseDate(string text, string label)
     {
@@ -353,7 +353,7 @@
 
         return DateOnly.TryParseExact(text, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
             ? date
-            : throw new ArgumentException($"Date de {label} invalide.");
+            : throw new ArgumentException($"Invalid {label} date.");
     }
 
     private async Task DownloadReportAsync()

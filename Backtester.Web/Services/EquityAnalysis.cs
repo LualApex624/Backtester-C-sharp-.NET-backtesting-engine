@@ -4,7 +4,7 @@ namespace Backtester.Web.Services;
 
 public static class EquityAnalysis
 {
-    /// <summary>Drawdown à chaque point : équité / plus haut atteint - 1 (0 au sommet, négatif en dessous).</summary>
+    /// <summary>Drawdown at each point: equity / running peak - 1 (0 at a peak, negative below it).</summary>
     public static double[] Drawdowns(IReadOnlyList<EquityPoint> equity)
     {
         var result = new double[equity.Count];
