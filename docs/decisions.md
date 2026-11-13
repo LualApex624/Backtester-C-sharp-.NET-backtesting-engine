@@ -1,0 +1,53 @@
+# Décisions techniques
+
+Dernière mise à jour : 2026-11-13. Chaque décision a été validée avant implémentation.
+
+## Cadre
+- Sujet : application de backtesting en C# / .NET avec interface web, données Alpha Vantage « or any other API of your choosing ».
+- Livrables : code (back + front), rapport, vidéo de démo de 5 min.
+- Principe : toujours l'option la plus simple et la moins coûteuse en temps.
+
+## Fondations
+| # | Décision | Justification |
+|---|---|---|
+| D1 | JetBrains Rider | Outil déjà utilisé |
+| D2 | Monolithe modulaire : 2 projets (`Backtester.Web`, `Backtester.Tests`), dossiers `Domain/`, `Data/`, `Engine/`, `Strategies/`, `Web/` | Moins de setup ; `Domain` et `Engine` ne dépendent jamais de `Web` |
+| D3 | Repo privé, branche par module, Conventional Commits, CI GitHub Actions (build + tests) | Historique lisible, `main` toujours fonctionnel |
+
+## Données
+| # | Décision | Justification |
+|---|---|---|
+| D4 | Twelve Data (source principale) + import CSV | Alpha Vantage gratuit : 100 points par requête, 25 requêtes/jour. Twelve Data : 5 000 points par requête, 800 appels/jour. Test AAPL : 5 000 barres de 2006-12-28 à 2026-11-12, sans trou |
+| D5 | SQLite + EF Core | Mise à jour incrémentale, types stricts, historique des backtests au même endroit |
+| D6 | `decimal` pour prix, cash et valeur du portefeuille ; `double` pour les statistiques | Exactitude monétaire / calculs statistiques |
+| D11 | Weekly récupéré via l'API (`interval=1week`), clé de cache `(symbole, intervalle)` | Plus simple que le rééchantillonnage. Exclure la barre de la semaine en cours |
+
+Limite connue : prix ajustés des splits ; les dividendes semblent non inclus (rendement en prix, pas rendement total). À mentionner dans le rapport.
+
+## Moteur
+| # | Décision | Justification |
+|---|---|---|
+| D7 | Bar par bar | Évite le look-ahead par construction |
+| D8 | Signal à la clôture de t, exécution à l'ouverture de t+1 | Pas de fill optimiste |
+| D9 | Quantités signées (long/short dans le moteur), long-only all-in par défaut, 5 bps de frais + 5 bps de slippage, capital initial paramétrable | Le ratio trading exige une jambe courte |
+| D10 | Multi-actifs dès le départ | Le ratio trading utilise deux actifs |
+| D18 | `IStrategy` renvoie des poids cibles par actif ; le moteur convertit en ordres | Mono-actif : 0 ou 1. Ratio trading et futures stratégies de portefeuille sans réécriture |
+| D12 | Stratégies = classes C# avec paramètres déclarés par attributs ; l'UI génère le formulaire par réflexion ; gabarit fourni | Correspond aux « templates » du sujet |
+| D13 | Sharpe en √252, taux sans risque 0 paramétrable ; rendement cumulé, CAGR, volatilité, max drawdown, nombre de trades, win rate | Standard |
+
+## Stratégies (6) + benchmark
+1. Moving Average Crossover (SMA)
+2. Mean Reversion RSI
+3. Mean Reversion Bollinger
+4. Momentum MACD (standard : EMA12 − EMA26, signal EMA9). Le PDF du sujet inverse la soustraction : noté dans le rapport
+5. Breakout (Donchian)
+6. Ratio Trading (z-score du log-ratio de deux actions, ex. KO/PEP)
++ Buy & Hold comme benchmark.
+
+## Interface et livrables
+| # | Décision |
+|---|---|
+| D14 | Blazor Web App (interactivité serveur) |
+| D15 | Graphiques : Blazor-ApexCharts, compatibilité à vérifier |
+| D16 | Rapport : HTML autonome imprimable d'abord, PDF ensuite si le temps le permet |
+| D17 | Tests xUnit (indicateurs, moteur, anti look-ahead) ; clé API via user-secrets |
