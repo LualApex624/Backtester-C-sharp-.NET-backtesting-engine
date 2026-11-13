@@ -7,6 +7,7 @@
 @using Backtester.Web.Services
 @using Backtester.Web.Strategies
 @inject BacktestService Service
+@inject IJSRuntime Js
 
 <PageTitle>Backtester</PageTitle>
 
@@ -134,6 +135,8 @@
                 (@(_run.Request.Timeframe == Timeframe.Daily ? "journalières" : "hebdomadaires"))
             </p>
 
+            <button class="btn btn-outline-primary btn-sm mb-3" @onclick="DownloadReportAsync">Télécharger le rapport (HTML)</button>
+
             <LineChart Title="Valeur du portefeuille" Dates="_dates" Series="_equitySeries" />
             <LineChart Title="Drawdown (baisse depuis le plus haut)" Dates="_dates" Series="_drawdownSeries" Percent="true" />
 
@@ -147,7 +150,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach (var row in MetricRows(_run))
+                    @foreach (var row in RunSummary.MetricRows(_run))
                     {
                         <tr>
                             <td>@row.Label</td>
@@ -353,19 +356,15 @@
             : throw new ArgumentException($"Date de {label} invalide.");
     }
 
-    private static IEnumerable<(string Label, string Strategy, string Benchmark)> MetricRows(BacktestRun run)
+    private async Task DownloadReportAsync()
     {
-        var m = run.Metrics;
-        var b = run.BenchmarkMetrics;
-        yield return ("Capital final", Fmt.Money(m.FinalEquity), Fmt.Money(b.FinalEquity));
-        yield return ("Rendement cumulé", Fmt.Percent(m.TotalReturn), Fmt.Percent(b.TotalReturn));
-        yield return ("Rendement annualisé", Fmt.Percent(m.Cagr), Fmt.Percent(b.Cagr));
-        yield return ("Rendement moyen par période", Fmt.Percent(m.AverageReturn), Fmt.Percent(b.AverageReturn));
-        yield return ("Volatilité annualisée", Fmt.Percent(m.Volatility), Fmt.Percent(b.Volatility));
-        yield return ("Ratio de Sharpe", Fmt.Number(m.Sharpe), Fmt.Number(b.Sharpe));
-        yield return ("Drawdown maximal", Fmt.Percent(m.MaxDrawdown), Fmt.Percent(b.MaxDrawdown));
-        yield return ("Ordres exécutés", m.TradeCount.ToString(CultureInfo.InvariantCulture), b.TradeCount.ToString(CultureInfo.InvariantCulture));
-        yield return ("Positions clôturées", m.ClosedTradeCount.ToString(CultureInfo.InvariantCulture), b.ClosedTradeCount.ToString(CultureInfo.InvariantCulture));
-        yield return ("Taux de réussite", Fmt.Percent(m.WinRate), Fmt.Percent(b.WinRate));
+        if (_run is null)
+        {
+            return;
+        }
+
+        var html = ReportBuilder.Build(_run, DateTime.Now);
+        var fileName = $"rapport-{string.Join("-", _run.Symbols)}-{_run.Request.StrategyId}.html";
+        await Js.InvokeVoidAsync("downloadTextFile", fileName, html);
     }
 }
