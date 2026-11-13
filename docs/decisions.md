@@ -59,3 +59,12 @@ Limite connue : prix ajustés des splits ; les dividendes semblent non inclus (r
 - Prix de revient moyen, frais inclus : le gain réalisé de chaque exécution de clôture est net de frais.
 - Pas de frais d'emprunt ni d'appel de marge sur les positions courtes (simplification à signaler dans le rapport).
 - Dates alignées par jointure interne entre les symboles.
+
+## Définitions des métriques (module Metrics)
+- Rendement d'une période : E(t)/E(t-1) − 1 ; annualisation en √252 (journalier) ou √52 (hebdomadaire).
+- Volatilité : écart-type d'échantillon (n − 1) des rendements, annualisé.
+- Sharpe : (rendement moyen − taux sans risque / périodes par an) / écart-type × √périodes par an ; valeur 0 si l'écart-type est nul. Taux sans risque : 0 par défaut, paramétrable.
+- CAGR : (valeur finale / capital initial)^(1 / années) − 1, années = jours calendaires / 365,25.
+- Max drawdown : plus forte baisse relative depuis un sommet (valeur négative).
+- Trade fermé = exécution dont le gain réalisé est non nul ; taux de trades gagnants = gagnants / fermés (frais inclus).
+- Limite : un Sharpe ou un CAGR calculé sur une période courte est peu significatif ; à rappeler dans le rapport.
