@@ -14,7 +14,7 @@
             @foreach (var tick in _ticks)
             {
                 <line x1="70" x2="880" y1="@tick.Y" y2="@tick.Y" stroke="#e5e7eb" stroke-width="1" />
-                <text x="64" y="@tick.Y" text-anchor="end" dominant-baseline="middle" font-size="11" fill="#6b7280">@tick.Label</text>
+                <SvgLabel X="64" Y="@tick.Y" Anchor="end" Middle="true" Text="@tick.Label" />
             }
 
             @foreach (var line in _lines)
@@ -24,7 +24,7 @@
 
             @foreach (var label in _xLabels)
             {
-                <text x="@label.X" y="312" text-anchor="@label.Anchor" font-size="11" fill="#6b7280">@label.Text</text>
+                <SvgLabel X="@label.X" Y="312" Anchor="@label.Anchor" Text="@label.Text" />
             }
         </svg>
 
