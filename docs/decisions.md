@@ -1,6 +1,6 @@
 # Technical decisions
 
-Last updated: 2026-11-13. Each decision was validated before implementation.
+Last updated: 2026-10-30. Each decision was validated before implementation.
 
 ## Scope
 - Assignment: a backtesting application in C# / .NET with a web interface; market data from Alpha Vantage "or any other API of your choosing".

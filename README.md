@@ -1,4 +1,4 @@
-# Backtester — a C# / .NET backtesting engine
+# Backtester C# / .NET backtesting engine
 
 A web application (Blazor, .NET 8) that replays trading strategies on historical prices and measures their performance.
 Project for the ST2OOS course (EFREI, 2026/2027).
@@ -14,15 +14,11 @@ Project for the ST2OOS course (EFREI, 2026/2027).
 ## Requirements
 
 - [.NET SDK 8](https://dotnet.microsoft.com/download/dotnet/8.0)
-- A free [Twelve Data](https://twelvedata.com) API key (800 calls per day) — optional if you use CSV files.
+- A free [Twelve Data](https://twelvedata.com) API key (800 calls per day) optional if you use CSV files.
 
 ## Getting started
 
 ```bash
-git clone <repository-url>
-cd Backtester
-
-# API key: stored outside the code (never in git)
 dotnet user-secrets init --project Backtester.Web
 dotnet user-secrets set "TwelveData:ApiKey" "YOUR_KEY" --project Backtester.Web
 
@@ -31,7 +27,7 @@ dotnet run --project Backtester.Web
 
 Then open the address printed in the terminal (for example `http://localhost:5256`).
 
-Alternatively, put the key in `Backtester.Web/appsettings.Development.json` (this file is git-ignored):
+Alternatively, put the key in `Backtester.Web/appsettings.Development.json` :
 
 ```json
 { "TwelveData": { "ApiKey": "YOUR_KEY" } }
@@ -77,7 +73,7 @@ One C# class is enough, and it appears automatically in the interface: see [docs
 ```
 Backtester.Web/
   Domain/       Bar, PriceSeries, IStrategy, TargetWeights… (core types)
-  Indicators/   SMA, EMA, RSI, MACD, Bollinger, z-score… (causal: never look ahead)
+  Indicators/   SMA, EMA, RSI, MACD, Bollinger, z-score… 
   Strategies/   the strategies + a reflection-based catalog
   Engine/       bar-by-bar backtest engine
   Metrics/      performance metrics
